@@ -9,7 +9,7 @@ import { authClient } from "./auth-client";
 import { authErrorMessage } from "./auth-errors";
 import { AuthField } from "./auth-field";
 import { AuthFrame } from "./auth-frame";
-import { localizedPath, verificationCallbackPath } from "./auth-paths";
+import { loginPath, verificationCallbackPath } from "./auth-paths";
 
 export type RegisterFormProps = {
   locale: SupportedLocale;
@@ -103,7 +103,7 @@ export function RegisterForm({ locale, returnTo }: RegisterFormProps) {
         description={copy.Auth.register.checkBody.replace("{email}", checkEmail)}
         footer={
           <a
-            href={localizedPath(locale, "/login")}
+            href={loginPath(locale, returnTo)}
             className="text-foreground inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline"
           >
             {copy.Auth.register.signIn}
@@ -150,7 +150,7 @@ export function RegisterForm({ locale, returnTo }: RegisterFormProps) {
         <span className="text-muted">
           {copy.Auth.register.haveAccount}{" "}
           <a
-            href={`${localizedPath(locale, "/login")}?returnTo=${encodeURIComponent(returnTo)}`}
+            href={loginPath(locale, returnTo)}
             className="text-foreground inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline"
           >
             {copy.Auth.register.signIn}

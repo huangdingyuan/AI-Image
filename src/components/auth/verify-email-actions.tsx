@@ -9,7 +9,7 @@ import { authClient } from "./auth-client";
 import { authErrorMessage } from "./auth-errors";
 import { AuthField } from "./auth-field";
 import { AuthFrame } from "./auth-frame";
-import { localizedPath, verificationCallbackPath } from "./auth-paths";
+import { loginPath, verificationCallbackPath } from "./auth-paths";
 
 export type VerifyEmailActionsProps = {
   locale: SupportedLocale;
@@ -95,7 +95,7 @@ export function VerifyEmailActions({
       description={mode === "error" ? copy.Auth.verify.errorBody : copy.Auth.verify.unverifiedBody}
       footer={
         <a
-          href={localizedPath(locale, "/login")}
+          href={loginPath(locale, returnTo)}
           className="text-muted hover:text-foreground inline-flex min-h-11 items-center font-medium underline-offset-4 hover:underline"
         >
           {copy.Auth.forgot.back}

@@ -1,6 +1,7 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { WorksHistory } from "@/components/works/works-history";
+import { getWorkspaceMessages } from "@/features/generation/messages";
 import type { WorksHistoryResponse } from "@/features/works/types";
 
 const data: WorksHistoryResponse = {
@@ -59,6 +60,44 @@ const data: WorksHistoryResponse = {
   nextCursor: null,
 };
 
+const activeData: WorksHistoryResponse = {
+  batches: [
+    {
+      batchId: "73333333-3333-4333-8333-333333333333",
+      status: "processing",
+      prompt: "An active gallery batch",
+      requestedCount: 3,
+      aspectRatio: "1:1",
+      createdAt: "2026-12-19T11:00:00.000Z",
+      completedAt: null,
+      items: [
+        {
+          itemId: "83333333-3333-4333-8333-333333333333",
+          status: "queued",
+          errorCode: null,
+          refunded: false,
+          work: null,
+        },
+        {
+          itemId: "84444444-4444-4444-8444-444444444444",
+          status: "processing",
+          errorCode: null,
+          refunded: false,
+          work: null,
+        },
+        {
+          itemId: "85555555-5555-4555-8555-555555555555",
+          status: "finalizing",
+          errorCode: null,
+          refunded: false,
+          work: null,
+        },
+      ],
+    },
+  ],
+  nextCursor: null,
+};
+
 describe("WorksHistory", () => {
   afterEach(() => {
     cleanup();
@@ -107,4 +146,21 @@ describe("WorksHistory", () => {
       screen.getByText("This work was deleted or is no longer available."),
     ).toBeInTheDocument();
   });
+
+  it.each(["en", "zh-CN"] as const)(
+    "renders active item metadata from the actual status in %s",
+    (locale) => {
+      const copy = getWorkspaceMessages(locale);
+      render(<WorksHistory locale={locale} initialData={activeData} />);
+
+      expect(screen.getAllByText(copy.statuses.queued).length).toBeGreaterThan(0);
+      expect(screen.getAllByText(copy.statuses.processing).length).toBeGreaterThan(0);
+      expect(screen.getAllByText(copy.statuses.finalizing).length).toBeGreaterThan(0);
+      const itemCards = screen.getAllByRole("article");
+      expect(itemCards).toHaveLength(3);
+      for (const card of itemCards) {
+        expect(within(card).queryByText(copy.statuses.succeeded)).not.toBeInTheDocument();
+      }
+    },
+  );
 });

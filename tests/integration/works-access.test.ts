@@ -150,6 +150,45 @@ describe("private works access", () => {
     expect(serialized).not.toContain("works/");
   });
 
+  it("rejects cursors reused under a different status filter", async () => {
+    const owner = await createVerifiedUser();
+    await createStoredWork(owner.id, {
+      createdAt: new Date("2026-12-18T10:00:00.000Z"),
+    });
+    await createStoredWork(owner.id, {
+      createdAt: new Date("2026-12-19T10:00:00.000Z"),
+    });
+
+    const allPage = await listWorksForUser(owner.id, { limit: 1 });
+    expect(allPage.nextCursor).toEqual(expect.any(String));
+    await expect(
+      listWorksForUser(owner.id, {
+        limit: 1,
+        status: "failed",
+        cursor: allPage.nextCursor,
+      }),
+    ).rejects.toThrow("INVALID_QUERY");
+
+    const completedPage = await listWorksForUser(owner.id, {
+      limit: 1,
+      status: "completed",
+    });
+    expect(completedPage.nextCursor).toEqual(expect.any(String));
+    await expect(
+      listWorksForUser(owner.id, {
+        limit: 1,
+        status: "completed",
+        cursor: completedPage.nextCursor,
+      }),
+    ).resolves.toMatchObject({ nextCursor: null });
+    await expect(
+      listWorksForUser(owner.id, {
+        limit: 1,
+        cursor: completedPage.nextCursor,
+      }),
+    ).rejects.toThrow("INVALID_QUERY");
+  });
+
   it("soft-deletes only an owner's work and makes it unavailable", async () => {
     const owner = await createVerifiedUser();
     const other = await createVerifiedUser();

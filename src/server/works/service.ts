@@ -22,6 +22,8 @@ const BATCH_STATUSES = [
 ] as const satisfies readonly GenerationBatchStatus[];
 
 const LIST_FILTER_STATUSES = [...BATCH_STATUSES, "active"] as const;
+const CURSOR_FILTER_STATUSES = ["all", ...LIST_FILTER_STATUSES] as const;
+type CursorFilterStatus = (typeof CURSOR_FILTER_STATUSES)[number];
 
 const listWorksInputSchema = z.object({
   cursor: z.string().trim().min(1).nullable().optional(),
@@ -32,6 +34,7 @@ const listWorksInputSchema = z.object({
 const cursorSchema = z.object({
   createdAt: z.string().datetime(),
   id: z.uuid(),
+  filter: z.enum(CURSOR_FILTER_STATUSES),
 });
 
 export type WorksAccessErrorCode = "FORBIDDEN" | "WORK_UNAVAILABLE" | "INVALID_QUERY";
@@ -62,21 +65,26 @@ function readAspectRatio(payload: unknown): AspectRatio | undefined {
     : undefined;
 }
 
-function encodeCursor(batch: { createdAt: Date; id: string }) {
+function encodeCursor(batch: { createdAt: Date; id: string }, filter: CursorFilterStatus) {
   return Buffer.from(
     JSON.stringify({
       createdAt: batch.createdAt.toISOString(),
       id: batch.id,
+      filter,
     }),
     "utf8",
   ).toString("base64url");
 }
 
-function decodeCursor(cursor: string | null | undefined) {
+function decodeCursor(cursor: string | null | undefined, expectedFilter: CursorFilterStatus) {
   if (!cursor) return null;
   try {
     const decoded = JSON.parse(Buffer.from(cursor, "base64url").toString("utf8"));
-    return cursorSchema.parse(decoded);
+    const parsed = cursorSchema.parse(decoded);
+    if (parsed.filter !== expectedFilter) {
+      throw new Error("Cursor filter mismatch");
+    }
+    return parsed;
   } catch {
     throw new WorksAccessError("INVALID_QUERY", "INVALID_QUERY");
   }
@@ -95,7 +103,8 @@ export async function listWorksForUser(
   options: ListWorksOptions = {},
 ): Promise<WorksHistoryResponse> {
   const parsed = listWorksInputSchema.parse(options);
-  const decodedCursor = decodeCursor(parsed.cursor);
+  const filterStatus: CursorFilterStatus = parsed.status ?? "all";
+  const decodedCursor = decodeCursor(parsed.cursor, filterStatus);
   const cursorDate = decodedCursor ? new Date(decodedCursor.createdAt) : null;
 
   const filters = [
@@ -219,7 +228,9 @@ export async function listWorksForUser(
       completedAt: batch.completedAt?.toISOString() ?? null,
       items: itemsByBatch.get(batch.id) ?? [],
     })),
-    nextCursor: hasMore ? encodeCursor(visibleBatches[visibleBatches.length - 1]!) : null,
+    nextCursor: hasMore
+      ? encodeCursor(visibleBatches[visibleBatches.length - 1]!, filterStatus)
+      : null,
   };
 }
 

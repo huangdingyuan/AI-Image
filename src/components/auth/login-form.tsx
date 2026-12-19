@@ -9,7 +9,7 @@ import { authClient } from "./auth-client";
 import { authErrorKey, type AuthErrorKey } from "./auth-errors";
 import { AuthField } from "./auth-field";
 import { AuthFrame } from "./auth-frame";
-import { localizedPath, verificationPagePath } from "./auth-paths";
+import { localizedPath, verificationCallbackPath, verificationPagePath } from "./auth-paths";
 
 export type LoginFormProps = {
   locale: SupportedLocale;
@@ -44,6 +44,7 @@ export function LoginForm({ locale, returnTo }: LoginFormProps) {
         email: normalizedEmail,
         password,
         rememberMe: true,
+        callbackURL: verificationCallbackPath(locale, returnTo),
       });
       if (result.error) {
         setErrorKey(authErrorKey(result.error));

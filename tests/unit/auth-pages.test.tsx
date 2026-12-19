@@ -96,7 +96,7 @@ describe("localized auth pages", () => {
       },
       session: { createdAt: new Date() },
     });
-    mocks.grantWelcomeCreditsForVerifiedUser.mockResolvedValue(30);
+    mocks.grantWelcomeCreditsForVerifiedUser.mockResolvedValue(27);
 
     const page = await VerifyEmailPage({
       params: Promise.resolve({ locale: "zh-CN" }),
@@ -106,6 +106,6 @@ describe("localized auth pages", () => {
 
     expect(mocks.grantWelcomeCreditsForVerifiedUser).toHaveBeenCalledWith("user-1");
     expect(html).toContain('mode="verified"');
-    expect(html).toContain('credits="30"');
+    expect(html).toContain('credits="27"');
   });
 });

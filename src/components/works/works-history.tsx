@@ -225,7 +225,7 @@ export function WorksHistory({ locale, initialData }: WorksHistoryProps) {
 
         <div className="flex min-h-0 flex-1 flex-col gap-3 p-3">
           <div className="text-muted flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span>{failed || unavailable ? statusLabel : workspaceCopy.statuses.succeeded}</span>
+            <span>{statusLabel}</span>
             <span>{formatDate(batch.createdAt, locale)}</span>
           </div>
 

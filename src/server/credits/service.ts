@@ -152,7 +152,14 @@ export async function grantWelcomeCreditsForVerifiedUser(userId: string): Promis
     if (!account || !account.emailVerified || account.disabledAt !== null) {
       throw new CreditAuthorizationError();
     }
-    return grantWelcomeCredits(tx, userId);
+    await grantWelcomeCredits(tx, userId);
+    const [wallet] = await tx
+      .select({ balance: creditWallet.balance })
+      .from(creditWallet)
+      .where(eq(creditWallet.userId, userId))
+      .limit(1);
+    if (!wallet) throw new CreditAccountNotFoundError();
+    return wallet.balance;
   });
 }
 
