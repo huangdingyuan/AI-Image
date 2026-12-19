@@ -14,7 +14,6 @@ const templates: TemplateView[] = [
     descriptionEn: "Restrained editorial photography",
     promptPrefix: "Editorial photograph",
     defaultRatio: "4:3",
-    coverKey: "templates/editorial.webp",
     sortOrder: 1,
   },
 ];

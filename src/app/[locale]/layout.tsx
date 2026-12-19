@@ -140,7 +140,12 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
               </div>
             </header>
 
-            <div className="flex min-h-0 flex-1 flex-col">{children}</div>
+            <div
+              data-locale-content="true"
+              className="flex min-h-0 flex-1 flex-col lg:overflow-y-auto"
+            >
+              {children}
+            </div>
           </div>
         </NextIntlClientProvider>
       </body>

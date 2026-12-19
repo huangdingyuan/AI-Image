@@ -43,8 +43,10 @@ describe("workspace hydration query", () => {
     const otherBatchId = randomUUID();
     const succeededItemId = randomUUID();
     const failedItemId = randomUUID();
+    const deletedItemId = randomUUID();
     const otherItemId = randomUUID();
     const recentWorkId = randomUUID();
+    const deletedWorkId = randomUUID();
     const otherWorkId = randomUUID();
 
     await db.insert(generationBatch).values([
@@ -52,8 +54,8 @@ describe("workspace hydration query", () => {
         id: activeBatchId,
         userId,
         prompt: "Active gallery batch",
-        requestedCount: 2,
-        cost: 2,
+        requestedCount: 3,
+        cost: 3,
         idempotencyKey: randomUUID(),
         status: "processing",
       },
@@ -104,6 +106,14 @@ describe("workspace hydration query", () => {
         errorCode: "RAW_PROVIDER_SECRET",
       },
       {
+        id: deletedItemId,
+        batchId: activeBatchId,
+        userId,
+        provider: "qwen",
+        model: "qwen-image",
+        status: "succeeded",
+      },
+      {
         id: otherItemId,
         batchId: otherBatchId,
         userId: otherUserId,
@@ -135,6 +145,18 @@ describe("workspace hydration query", () => {
         height: 512,
         sizeBytes: 1024,
       },
+      {
+        id: deletedWorkId,
+        userId,
+        itemId: deletedItemId,
+        objectKey: `works/${userId}/${deletedItemId}.png`,
+        prompt: "Deleted work",
+        mimeType: "image/png",
+        width: 1024,
+        height: 1024,
+        sizeBytes: 2048,
+        deletedAt: new Date(),
+      },
     ]);
 
     const hydration = await getWorkspaceHydrationForUser(userId);
@@ -144,7 +166,7 @@ describe("workspace hydration query", () => {
     expect(hydration.activeBatches[0]).toMatchObject({
       batchId: activeBatchId,
       status: "processing",
-      requestedCount: 2,
+      requestedCount: 3,
       prompt: "Active gallery batch",
       aspectRatio: "16:9",
     });
@@ -162,8 +184,15 @@ describe("workspace hydration query", () => {
           errorCode: "internal_error",
           workId: null,
         },
+        {
+          itemId: deletedItemId,
+          status: "succeeded",
+          errorCode: null,
+          workId: null,
+        },
       ]),
     );
+    expect(hydration.recentWorks.map((item) => item.id)).not.toContain(deletedWorkId);
     expect(hydration.recentWorks).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
@@ -176,5 +205,6 @@ describe("workspace hydration query", () => {
     );
     expect(JSON.stringify(hydration)).not.toContain("Other user");
     expect(JSON.stringify(hydration)).not.toContain("RAW_PROVIDER_SECRET");
+    expect(JSON.stringify(hydration)).not.toContain("works/");
   });
 });

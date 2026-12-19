@@ -5,6 +5,7 @@ import {
   CircleDollarSign,
   Clock3,
   Download,
+  ImageOff,
   LoaderCircle,
   RotateCcw,
 } from "lucide-react";
@@ -57,11 +58,11 @@ export function GenerationResultCard({
 }: GenerationResultCardProps) {
   const createdAtLabel = formatCreatedAt(createdAt, locale);
   const normalizedErrorCode = errorCode ? normalizeGenerationErrorCode(errorCode) : null;
-  const failed = status === "failed" || (status === "succeeded" && !workId);
+  const failed = status === "failed";
+  const unavailable = status === "succeeded" && !workId;
   const errorMessage =
     copy.errors[normalizedErrorCode ?? "internal_error"] ?? copy.errors.internal_error;
-  const statusLabel =
-    failed && status === "succeeded" ? copy.statuses.failed : copy.statuses[status];
+  const statusLabel = unavailable ? copy.statuses.unavailable : copy.statuses[status];
   const imageAlt = copy.results.imageAlt.replace("{prompt}", prompt);
 
   return (
@@ -82,6 +83,11 @@ export function GenerationResultCard({
             <AlertCircle aria-hidden="true" size={22} className="text-accent" />
             <p className="text-sm font-medium">{statusLabel}</p>
           </div>
+        ) : unavailable ? (
+          <div className="text-muted flex h-full flex-col items-center justify-center gap-2 px-4 text-center">
+            <ImageOff aria-hidden="true" size={22} />
+            <p className="text-xs font-medium">{statusLabel}</p>
+          </div>
         ) : (
           <div className="text-muted flex h-full flex-col items-center justify-center gap-2">
             {status === "queued" ? (
@@ -100,7 +106,7 @@ export function GenerationResultCard({
             <p className="text-foreground line-clamp-2 text-sm leading-5 break-words">{prompt}</p>
           ) : null}
           <div className="text-muted mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-            {!failed ? <span>{statusLabel}</span> : null}
+            {!failed && !unavailable ? <span>{statusLabel}</span> : null}
             {createdAtLabel ? <span>{createdAtLabel}</span> : null}
           </div>
         </div>
@@ -134,6 +140,8 @@ export function GenerationResultCard({
             <Download aria-hidden="true" size={14} />
             <span>{copy.results.download}</span>
           </a>
+        ) : unavailable ? (
+          <p className="text-muted mt-auto text-xs leading-5">{copy.results.unavailable}</p>
         ) : null}
       </div>
     </article>

@@ -30,7 +30,6 @@ export default async function HomePage({ params }: HomePageProps) {
     descriptionEn: template.descriptionEn,
     promptPrefix: template.promptPrefix,
     defaultRatio: template.defaultRatio as AspectRatio,
-    coverKey: template.coverKey,
     sortOrder: template.sortOrder,
   }));
 

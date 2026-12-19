@@ -65,4 +65,23 @@ describe("GenerationResultCard", () => {
       "/api/works/work-1/download",
     );
   });
+
+  it("shows a succeeded item without its work as unavailable, not failed or refunded", () => {
+    render(
+      <GenerationResultCard
+        locale="zh-CN"
+        copy={getWorkspaceMessages("zh-CN")}
+        prompt="A deleted gallery work"
+        status="succeeded"
+        workId={null}
+      />,
+    );
+
+    expect(screen.getByText("作品不可用")).toBeInTheDocument();
+    expect(screen.getByText("作品已删除或暂不可用。")).toBeInTheDocument();
+    expect(screen.queryByText("生成失败")).not.toBeInTheDocument();
+    expect(screen.queryByText("额度已退回")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "重试" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "下载" })).not.toBeInTheDocument();
+  });
 });

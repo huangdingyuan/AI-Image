@@ -19,7 +19,6 @@ const template: TemplateView = {
   descriptionEn: "Restrained editorial photography",
   promptPrefix: "Archive",
   defaultRatio: "16:9",
-  coverKey: "templates/editorial.webp",
   sortOrder: 1,
 };
 
@@ -190,6 +189,41 @@ describe("WorkspaceShell", () => {
       "src",
       "/api/works/91111111-1111-4111-8111-111111111111/image",
     );
+  });
+
+  it("renders a succeeded hydrated item without its work as unavailable, not refunded", () => {
+    render(
+      <WorkspaceShell
+        locale="zh-CN"
+        isAuthenticated
+        credits={27}
+        templates={[]}
+        initialBatches={[
+          {
+            batchId: "71111111-1111-4111-8111-111111111111",
+            status: "processing",
+            requestedCount: 1,
+            prompt: "A batch with a deleted work",
+            aspectRatio: "1:1",
+            createdAt: "2026-12-19T00:00:00.000Z",
+            items: [
+              {
+                itemId: "81111111-1111-4111-8111-111111111111",
+                status: "succeeded",
+                errorCode: null,
+                workId: null,
+              },
+            ],
+          },
+        ]}
+        recentWorks={[]}
+      />,
+    );
+
+    expect(screen.getAllByText("作品不可用").length).toBeGreaterThan(0);
+    expect(screen.getByText("作品已删除或暂不可用。")).toBeInTheDocument();
+    expect(screen.queryByText("生成失败")).not.toBeInTheDocument();
+    expect(screen.queryByText("额度已退回")).not.toBeInTheDocument();
   });
 
   it("creates a new idempotency key for a new logical draft after completion", async () => {

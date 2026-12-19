@@ -49,7 +49,7 @@ const templateRow = {
   descriptionEn: "Restrained editorial photography",
   promptPrefix: "Editorial photograph",
   defaultRatio: "4:3",
-  coverKey: "templates/editorial.webp",
+  coverKey: "templates/private-bucket/editorial-cover.webp",
   enabled: true,
   sortOrder: 1,
   createdAt: new Date(),
@@ -116,11 +116,12 @@ describe("localized workspace page", () => {
           descriptionEn: "Restrained editorial photography",
           promptPrefix: "Editorial photograph",
           defaultRatio: "4:3",
-          coverKey: "templates/editorial.webp",
           sortOrder: 1,
         },
       ],
     });
+    expect(mocks.capturedProps?.templates[0]).not.toHaveProperty("coverKey");
+    expect(JSON.stringify(mocks.capturedProps)).not.toContain(templateRow.coverKey);
   });
 
   it("passes public templates to guests without querying private workspace data", async () => {
@@ -141,5 +142,7 @@ describe("localized workspace page", () => {
       recentWorks: [],
     });
     expect(mocks.capturedProps?.templates).toHaveLength(1);
+    expect(mocks.capturedProps?.templates[0]).not.toHaveProperty("coverKey");
+    expect(JSON.stringify(mocks.capturedProps)).not.toContain(templateRow.coverKey);
   });
 });

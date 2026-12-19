@@ -9,6 +9,5 @@ export type TemplateView = {
   descriptionEn: string;
   promptPrefix: string;
   defaultRatio: AspectRatio;
-  coverKey: string;
   sortOrder: number;
 };

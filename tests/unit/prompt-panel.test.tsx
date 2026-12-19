@@ -58,7 +58,6 @@ describe("PromptPanel", () => {
       descriptionEn: "Restrained editorial photography",
       promptPrefix: "Archive",
       defaultRatio: "16:9" as const,
-      coverKey: "templates/editorial.webp",
       sortOrder: 1,
     };
     render(<PromptPanel credits={27} isAuthenticated onSubmit={onSubmit} templates={[template]} />);
