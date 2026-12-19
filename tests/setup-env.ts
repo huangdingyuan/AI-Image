@@ -1,0 +1,16 @@
+process.env.DATABASE_URL ??= "postgres://postgres:postgres@localhost:54329/ai_image_test";
+process.env.BETTER_AUTH_SECRET ??= "test-secret-at-least-32-characters-long";
+process.env.BETTER_AUTH_URL ??= "http://localhost:3000";
+process.env.QWEN_API_KEY ??= "test-qwen-key";
+process.env.QWEN_MODEL ??= "qwen-image";
+process.env.R2_ACCOUNT_ID ??= "test-account";
+process.env.R2_ACCESS_KEY_ID ??= "test-access";
+process.env.R2_SECRET_ACCESS_KEY ??= "test-secret";
+process.env.R2_PRIVATE_BUCKET ??= "private-test";
+process.env.R2_PUBLIC_BUCKET ??= "public-test";
+process.env.RESEND_API_KEY ??= "test-resend";
+process.env.EMAIL_FROM ??= "noreply@example.com";
+process.env.UPSTASH_REDIS_REST_URL ??= "http://localhost:8079";
+process.env.UPSTASH_REDIS_REST_TOKEN ??= "test-upstash";
+process.env.INNGEST_EVENT_KEY ??= "test-event";
+process.env.INNGEST_SIGNING_KEY ??= "test-signing";
