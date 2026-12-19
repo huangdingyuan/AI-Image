@@ -6,7 +6,12 @@ import {
   S3Client,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-import { StorageObjectNotFoundError, type ObjectStorage, type StorageVisibility } from "./types";
+import {
+  StorageObjectNotFoundError,
+  StorageValidationError,
+  type ObjectStorage,
+  type StorageVisibility,
+} from "./types";
 import { assertSafeObjectKey, preparePutObject } from "./object-input";
 
 const SIGNED_URL_TTL_SECONDS = 60;
@@ -49,6 +54,10 @@ function toReadable(body: unknown) {
 }
 
 export function createR2Storage(config: R2StorageConfig, injectedSend?: R2Send): ObjectStorage {
+  if (config.privateBucket === config.publicBucket) {
+    throw new StorageValidationError("Private and public buckets must differ");
+  }
+
   const client = new S3Client({
     region: "auto",
     endpoint: `https://${config.accountId}.r2.cloudflarestorage.com`,

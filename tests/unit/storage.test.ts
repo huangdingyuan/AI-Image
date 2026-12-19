@@ -27,6 +27,15 @@ async function streamToBuffer(stream: Readable) {
 }
 
 describe("R2 object storage", () => {
+  it("rejects identical private and public bucket names before creating a client", () => {
+    expect(() =>
+      createR2Storage({
+        ...r2Config,
+        publicBucket: r2Config.privateBucket,
+      }),
+    ).toThrow(StorageValidationError);
+  });
+
   it("writes private images to the private bucket with an explicit MIME and length", async () => {
     const send = vi.fn<R2Send>().mockResolvedValue({});
     const storage = createR2Storage(r2Config, send);

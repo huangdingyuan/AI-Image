@@ -8,6 +8,8 @@ const { createQwenProvider } = await import("../src/server/providers/qwen-image"
 
 const POLL_INTERVAL_MS = 5_000;
 const DOWNLOAD_TIMEOUT_MS = 20_000;
+const DEFAULT_MODEL = "qwen-image-2.1-turbo";
+const DEFAULT_API_BASE_URL = "https://dashscope-intl.aliyuncs.com";
 
 async function sleep(milliseconds: number) {
   await new Promise((resolve) => setTimeout(resolve, milliseconds));
@@ -32,12 +34,16 @@ async function downloadImage(url: string) {
 
 async function run() {
   const apiKey = process.env.QWEN_API_KEY;
-  const model = process.env.QWEN_MODEL || "qwen-image";
+  const model = process.env.QWEN_MODEL || DEFAULT_MODEL;
+  const baseUrl = process.env.QWEN_API_BASE_URL || DEFAULT_API_BASE_URL;
   if (!apiKey) {
     throw new Error("QWEN_API_KEY is required");
   }
+  if (!URL.canParse(baseUrl)) {
+    throw new Error("QWEN_API_BASE_URL must be a URL");
+  }
 
-  const provider = createQwenProvider({ apiKey, model });
+  const provider = createQwenProvider({ apiKey, baseUrl, model });
   const { taskId } = await provider.submit({
     prompt: "A small still life of a blue ceramic cup on a wooden table",
     aspectRatio: "1:1",

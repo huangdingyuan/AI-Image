@@ -1,4 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
+import qwenCurrentSubmitFixture from "../fixtures/qwen-current-submit.json";
+import qwenCurrentSuccessFixture from "../fixtures/qwen-current-success.json";
 import qwenSubmitFixture from "../fixtures/qwen-submit.json";
 import qwenSuccessFixture from "../fixtures/qwen-success.json";
 import { createFakeImageProvider } from "@/server/providers/fake";
@@ -14,41 +16,108 @@ function jsonResponse(body: unknown, status = 200) {
 }
 
 describe("Qwen image provider", () => {
-  it("submits a prompt through the asynchronous DashScope contract", async () => {
-    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(qwenSubmitFixture));
+  it.each(["qwen-image-2.1-turbo", "qwen-image-3.0-pro"])(
+    "submits %s through the current asynchronous DashScope contract",
+    async (model) => {
+      const fetchMock = vi.fn().mockResolvedValue(jsonResponse(qwenCurrentSubmitFixture));
+      const provider = createQwenProvider({
+        apiKey: "secret",
+        model,
+        baseUrl: "https://workspace.ap-southeast-1.maas.aliyuncs.com",
+        fetchImpl: fetchMock,
+      });
+
+      await expect(
+        provider.submit({ prompt: "a quiet harbor", aspectRatio: "16:9" }),
+      ).resolves.toEqual({ taskId: "current-task-1" });
+
+      const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+      const headers = new Headers(init.headers);
+      expect(url).toBe(
+        "https://workspace.ap-southeast-1.maas.aliyuncs.com/api/v1/services/aigc/image-generation/generation",
+      );
+      expect(init.method).toBe("POST");
+      expect(headers.get("authorization")).toBe("Bearer secret");
+      expect(headers.get("content-type")).toBe("application/json");
+      expect(headers.get("x-dashscope-async")).toBe("enable");
+      expect(JSON.parse(String(init.body))).toEqual({
+        model,
+        input: {
+          messages: [
+            {
+              role: "user",
+              content: [{ text: "a quiet harbor" }],
+            },
+          ],
+        },
+        parameters: {
+          size: "1664*928",
+        },
+      });
+      expect(String(init.body)).not.toContain("secret");
+      expect(url).not.toContain("secret");
+    },
+  );
+
+  it.each(["qwen-image", "wanx-v1"])(
+    "keeps the legacy asynchronous contract for %s",
+    async (model) => {
+      const fetchMock = vi.fn().mockResolvedValue(jsonResponse(qwenSubmitFixture));
+      const provider = createQwenProvider({
+        apiKey: "secret",
+        model,
+        fetchImpl: fetchMock,
+      });
+
+      await expect(
+        provider.submit({ prompt: "a quiet harbor", aspectRatio: "16:9" }),
+      ).resolves.toEqual({ taskId: "task-1" });
+
+      expect(fetchMock).toHaveBeenCalledOnce();
+      const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+      const headers = new Headers(init.headers);
+      expect(url).toBe(
+        "https://dashscope-intl.aliyuncs.com/api/v1/services/aigc/text2image/image-synthesis",
+      );
+      expect(init.method).toBe("POST");
+      expect(headers.get("authorization")).toBe("Bearer secret");
+      expect(headers.get("content-type")).toBe("application/json");
+      expect(headers.get("x-dashscope-async")).toBe("enable");
+      expect(JSON.parse(String(init.body))).toEqual({
+        model,
+        input: { prompt: "a quiet harbor" },
+        parameters: {
+          size: "1664*928",
+          n: 1,
+        },
+      });
+      expect(String(init.body)).not.toContain("secret");
+      expect(url).not.toContain("secret");
+    },
+  );
+
+  it("maps a completed current Qwen response from the choices image path", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(qwenCurrentSuccessFixture));
     const provider = createQwenProvider({
       apiKey: "secret",
-      model: "qwen-image",
+      model: "qwen-image-2.1-turbo",
       fetchImpl: fetchMock,
     });
 
-    await expect(
-      provider.submit({ prompt: "a quiet harbor", aspectRatio: "16:9" }),
-    ).resolves.toEqual({ taskId: "task-1" });
-
-    expect(fetchMock).toHaveBeenCalledOnce();
-    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    const headers = new Headers(init.headers);
-    expect(url).toBe(
-      "https://dashscope-intl.aliyuncs.com/api/v1/services/aigc/text2image/image-synthesis",
-    );
-    expect(init.method).toBe("POST");
-    expect(headers.get("authorization")).toBe("Bearer secret");
-    expect(headers.get("content-type")).toBe("application/json");
-    expect(headers.get("x-dashscope-async")).toBe("enable");
-    expect(JSON.parse(String(init.body))).toEqual({
-      model: "qwen-image",
-      input: { prompt: "a quiet harbor" },
-      parameters: {
-        size: "1664*928",
-        n: 1,
-      },
+    await expect(provider.getStatus("current-task-1")).resolves.toEqual({
+      state: "succeeded",
+      imageUrl: "https://result.example/current-image.png",
     });
-    expect(String(init.body)).not.toContain("secret");
-    expect(url).not.toContain("secret");
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://dashscope-intl.aliyuncs.com/api/v1/tasks/current-task-1",
+      expect.objectContaining({
+        method: "GET",
+        headers: { Authorization: "Bearer secret" },
+      }),
+    );
   });
 
-  it("maps a completed Qwen response to a provider-neutral result", async () => {
+  it("maps a completed legacy Qwen response from results[].url", async () => {
     const fetchMock = vi.fn().mockResolvedValue(jsonResponse(qwenSuccessFixture));
     const provider = createQwenProvider({
       apiKey: "secret",
@@ -87,9 +156,10 @@ describe("Qwen image provider", () => {
 
   it.each([
     ["InternalError", "provider_unavailable", true],
+    ["Throttling.RateQuota", "provider_unavailable", true],
     ["InvalidParameter", "provider_rejected", false],
   ] as const)(
-    "returns a safe, classified failure for Qwen code %s",
+    "returns a safe, classified current failure for output.code %s",
     async (providerCode, code, retryable) => {
       const fetchMock = vi.fn().mockResolvedValue(
         jsonResponse({
@@ -97,6 +167,43 @@ describe("Qwen image provider", () => {
             task_status: "FAILED",
             code: providerCode,
             message: "raw provider detail that must not escape",
+          },
+        }),
+      );
+      const provider = createQwenProvider({
+        apiKey: "secret",
+        model: "qwen-image-2.1-turbo",
+        fetchImpl: fetchMock,
+      });
+
+      const result = await provider.getStatus("task-1");
+      expect(result).toEqual({
+        state: "failed",
+        code,
+        message: retryable ? "Image provider unavailable" : "Image request was rejected",
+        retryable,
+      });
+      expect(JSON.stringify(result)).not.toContain("raw provider detail");
+    },
+  );
+
+  it.each([
+    ["InternalError", "provider_unavailable", true],
+    ["Throttling", "provider_unavailable", true],
+    ["InvalidParameter", "provider_rejected", false],
+  ] as const)(
+    "returns a safe, classified legacy failure for results[].code value %s",
+    async (providerCode, code, retryable) => {
+      const fetchMock = vi.fn().mockResolvedValue(
+        jsonResponse({
+          output: {
+            task_status: "FAILED",
+            results: [
+              {
+                code: providerCode,
+                message: "raw result detail that must not escape",
+              },
+            ],
           },
         }),
       );
@@ -113,9 +220,32 @@ describe("Qwen image provider", () => {
         message: retryable ? "Image provider unavailable" : "Image request was rejected",
         retryable,
       });
-      expect(JSON.stringify(result)).not.toContain("raw provider detail");
+      expect(JSON.stringify(result)).not.toContain("raw result detail");
     },
   );
+
+  it("treats any transient per-result failure as retryable without leaking messages", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      jsonResponse({
+        output: {
+          task_status: "FAILED",
+          results: [
+            { code: "InvalidParameter", message: "raw first detail" },
+            { code: "InternalError", message: "raw second detail" },
+          ],
+        },
+      }),
+    );
+    const provider = createQwenProvider({
+      apiKey: "secret",
+      model: "wanx-v1",
+      fetchImpl: fetchMock,
+    });
+
+    const result = await provider.getStatus("task-1");
+    expect(result).toMatchObject({ retryable: true, code: "provider_unavailable" });
+    expect(JSON.stringify(result)).not.toContain("raw");
+  });
 
   it.each([
     ["a rate limit", jsonResponse({ message: "provider detail" }, 429), "provider_unavailable"],
@@ -239,6 +369,28 @@ describe("fake image provider", () => {
     await expect(provider.getStatus(taskId)).resolves.toEqual({
       state: "succeeded",
       imageUrl: "http://localhost:3000/fake.png",
+    });
+  });
+
+  it("passes the configured Qwen API base URL and model through the factory", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(qwenCurrentSubmitFixture));
+    const provider = createImageProvider(
+      {
+        IMAGE_PROVIDER: "qwen",
+        QWEN_API_KEY: "secret",
+        QWEN_API_BASE_URL: "https://workspace.ap-southeast-1.maas.aliyuncs.com",
+        QWEN_MODEL: "qwen-image-2.1-turbo",
+      },
+      { fetchImpl: fetchMock },
+    );
+
+    await provider.submit({ prompt: "factory current", aspectRatio: "1:1" });
+
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(
+      "https://workspace.ap-southeast-1.maas.aliyuncs.com/api/v1/services/aigc/image-generation/generation",
+    );
+    expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toMatchObject({
+      model: "qwen-image-2.1-turbo",
     });
   });
 });

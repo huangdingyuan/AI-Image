@@ -23,7 +23,8 @@ describe("parseEnv", () => {
   it("parses every approved variable and applies runtime defaults", () => {
     expect(parseEnv(approvedEnv)).toEqual({
       ...approvedEnv,
-      QWEN_MODEL: "qwen-image",
+      QWEN_API_BASE_URL: "https://dashscope-intl.aliyuncs.com",
+      QWEN_MODEL: "qwen-image-2.1-turbo",
       IMAGE_PROVIDER: "qwen",
       STORAGE_DRIVER: "r2",
       EMAIL_DRIVER: "resend",
@@ -33,6 +34,7 @@ describe("parseEnv", () => {
   it("accepts fake drivers and an optional Sentry DSN", () => {
     const parsed = parseEnv({
       ...approvedEnv,
+      QWEN_API_BASE_URL: "https://workspace.ap-southeast-1.maas.aliyuncs.com",
       QWEN_MODEL: "qwen-image-custom",
       IMAGE_PROVIDER: "fake",
       STORAGE_DRIVER: "fake",
@@ -40,6 +42,7 @@ describe("parseEnv", () => {
       SENTRY_DSN: "https://key@sentry.example.com/1",
     });
 
+    expect(parsed.QWEN_API_BASE_URL).toBe("https://workspace.ap-southeast-1.maas.aliyuncs.com");
     expect(parsed.QWEN_MODEL).toBe("qwen-image-custom");
     expect(parsed.IMAGE_PROVIDER).toBe("fake");
     expect(parsed.STORAGE_DRIVER).toBe("fake");
@@ -51,6 +54,7 @@ describe("parseEnv", () => {
     ["a missing database URL", { ...approvedEnv, DATABASE_URL: undefined }],
     ["a short auth secret", { ...approvedEnv, BETTER_AUTH_SECRET: "short" }],
     ["an invalid sender email", { ...approvedEnv, EMAIL_FROM: "not-an-email" }],
+    ["an invalid Qwen API base URL", { ...approvedEnv, QWEN_API_BASE_URL: "not-a-url" }],
     ["an unsupported image provider", { ...approvedEnv, IMAGE_PROVIDER: "other" }],
     ["an unsupported storage driver", { ...approvedEnv, STORAGE_DRIVER: "other" }],
     ["an unsupported email driver", { ...approvedEnv, EMAIL_DRIVER: "other" }],

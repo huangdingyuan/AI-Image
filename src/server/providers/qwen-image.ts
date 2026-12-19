@@ -6,7 +6,7 @@ import {
   type ProviderTaskStatus,
 } from "./types";
 
-const DEFAULT_BASE_URL = "https://dashscope-intl.aliyuncs.com/api/v1";
+const DEFAULT_BASE_URL = "https://dashscope-intl.aliyuncs.com";
 const DEFAULT_TIMEOUT_MS = 20_000;
 
 const SIZES: Record<ProviderImageInput["aspectRatio"], string> = {
@@ -18,6 +18,7 @@ const SIZES: Record<ProviderImageInput["aspectRatio"], string> = {
 };
 
 type JsonRecord = Record<string, unknown>;
+type QwenContract = "current" | "legacy";
 
 export type QwenProviderOptions = {
   apiKey: string;
@@ -29,6 +30,16 @@ export type QwenProviderOptions = {
 
 function isRecord(value: unknown): value is JsonRecord {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function contractForModel(model: string): QwenContract {
+  if (model.startsWith("qwen-image-2.1-") || model.startsWith("qwen-image-3.0")) {
+    return "current";
+  }
+  if (model === "qwen-image" || model.startsWith("wanx")) {
+    return "legacy";
+  }
+  throw rejectedError();
 }
 
 function unavailableError() {
@@ -54,9 +65,25 @@ function isRetryableProviderCode(code: string) {
   return /Internal|Unavailable|Throttl|RateLimit|Timeout/i.test(code);
 }
 
+function collectFailureCodes(output: JsonRecord) {
+  const codes: string[] = [];
+  if (typeof output.code === "string") {
+    codes.push(output.code);
+  }
+
+  if (Array.isArray(output.results)) {
+    for (const result of output.results) {
+      if (isRecord(result) && typeof result.code === "string") {
+        codes.push(result.code);
+      }
+    }
+  }
+
+  return codes;
+}
+
 function mapFailedStatus(output: JsonRecord): ProviderTaskStatus {
-  const providerCode = typeof output.code === "string" ? output.code : "";
-  const retryable = isRetryableProviderCode(providerCode);
+  const retryable = collectFailureCodes(output).some(isRetryableProviderCode);
 
   return retryable
     ? {
@@ -73,6 +100,21 @@ function mapFailedStatus(output: JsonRecord): ProviderTaskStatus {
       };
 }
 
+function currentImageUrl(output: JsonRecord) {
+  const choices = Array.isArray(output.choices) ? output.choices : [];
+  const firstChoice = isRecord(choices[0]) ? choices[0] : null;
+  const message = isRecord(firstChoice?.message) ? firstChoice.message : null;
+  const content = Array.isArray(message?.content) ? message.content : [];
+  const firstContent = isRecord(content[0]) ? content[0] : null;
+  return typeof firstContent?.image === "string" ? firstContent.image : null;
+}
+
+function legacyImageUrl(output: JsonRecord) {
+  const results = Array.isArray(output.results) ? output.results : [];
+  const firstResult = isRecord(results[0]) ? results[0] : null;
+  return typeof firstResult?.url === "string" ? firstResult.url : null;
+}
+
 export function createQwenProvider({
   apiKey,
   model,
@@ -80,7 +122,8 @@ export function createQwenProvider({
   baseUrl = DEFAULT_BASE_URL,
   timeoutMs = DEFAULT_TIMEOUT_MS,
 }: QwenProviderOptions): ImageProvider {
-  const apiBaseUrl = baseUrl.replace(/\/+$/, "");
+  const apiBaseUrl = `${baseUrl.replace(/\/+$/, "")}/api/v1`;
+  const contract = contractForModel(model);
 
   async function requestJson(url: string, init: RequestInit): Promise<JsonRecord> {
     const controller = new AbortController();
@@ -116,21 +159,41 @@ export function createQwenProvider({
 
   return {
     async submit(input) {
-      const body = await requestJson(`${apiBaseUrl}/services/aigc/text2image/image-synthesis`, {
+      const currentBody = {
+        model,
+        input: {
+          messages: [
+            {
+              role: "user",
+              content: [{ text: input.prompt }],
+            },
+          ],
+        },
+        parameters: {
+          size: SIZES[input.aspectRatio],
+        },
+      };
+      const legacyBody = {
+        model,
+        input: { prompt: input.prompt },
+        parameters: {
+          size: SIZES[input.aspectRatio],
+          n: 1,
+        },
+      };
+      const endpoint =
+        contract === "current"
+          ? "/services/aigc/image-generation/generation"
+          : "/services/aigc/text2image/image-synthesis";
+
+      const body = await requestJson(`${apiBaseUrl}${endpoint}`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${apiKey}`,
           "Content-Type": "application/json",
           "X-DashScope-Async": "enable",
         },
-        body: JSON.stringify({
-          model,
-          input: { prompt: input.prompt },
-          parameters: {
-            size: SIZES[input.aspectRatio],
-            n: 1,
-          },
-        }),
+        body: JSON.stringify(contract === "current" ? currentBody : legacyBody),
       });
 
       const output = isRecord(body.output) ? body.output : null;
@@ -161,10 +224,12 @@ export function createQwenProvider({
         case "RUNNING":
           return { state: "processing" };
         case "SUCCEEDED": {
-          const results = Array.isArray(output.results) ? output.results : [];
-          const firstResult = isRecord(results[0]) ? results[0] : null;
-          const imageUrl = typeof firstResult?.url === "string" ? firstResult.url : null;
+          const imageUrl =
+            contract === "current" ? currentImageUrl(output) : legacyImageUrl(output);
           if (!imageUrl) {
+            if (collectFailureCodes(output).length > 0) {
+              return mapFailedStatus(output);
+            }
             throw unavailableError();
           }
           return { state: "succeeded", imageUrl };
