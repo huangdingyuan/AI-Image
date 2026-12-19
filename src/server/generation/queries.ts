@@ -17,7 +17,7 @@ const STANDARD_ITEM_ERROR_CODES = new Set([
   "internal_error",
 ]);
 
-function safeItemErrorCode(code: string | null) {
+export function safeItemErrorCode(code: string | null) {
   if (code === null) return null;
   return STANDARD_ITEM_ERROR_CODES.has(code) ? code : "internal_error";
 }

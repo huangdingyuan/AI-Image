@@ -22,6 +22,86 @@
     "title": "AI image generator",
     "description": "Start creating from a text prompt."
   },
+  "Workspace": {
+    "prompt": {
+      "label": "Prompt",
+      "placeholder": "Describe subject, light, composition, and style",
+      "characterCount": "{count}/1000",
+      "credits": "{credits} credits left",
+      "signInCredits": "Sign in to view credits",
+      "aspectRatio": "Aspect ratio",
+      "count": "Image count",
+      "decreaseCount": "Decrease image count",
+      "increaseCount": "Increase image count",
+      "generate": "Generate images",
+      "generating": "Submitting",
+      "retrySubmit": "Retry submission",
+      "unauthHint": "You will sign in before generation; your prompt and settings will be kept.",
+      "templateLabel": "Style template",
+      "noTemplate": "No template",
+      "prefixApplied": "Template prefix applied",
+      "prefixOverflow": "The template prefix is too long. Shorten your prompt."
+    },
+    "errors": {
+      "invalid_input": "Check your prompt and settings, then try again.",
+      "unverified_email": "Verify your email before generating images.",
+      "insufficient_credits": "Not enough credits. Reduce the image count.",
+      "rate_limited": "Too many requests. Try again shortly.",
+      "provider_rejected": "The request was rejected. Adjust your prompt and try again.",
+      "provider_timeout": "Generation timed out. Your credit was refunded.",
+      "provider_unavailable": "The image service is temporarily unavailable. Your credit was refunded.",
+      "download_failed": "The image could not be saved. Your credit was refunded.",
+      "storage_failed": "The image could not be stored. Your credit was refunded.",
+      "internal_error": "Something went wrong. Try again later. Failed generations are refunded automatically.",
+      "unauthorized": "Your session expired. Sign in again.",
+      "forbidden": "This account cannot perform that action.",
+      "idempotency_conflict": "This submission conflicted. Submit it again.",
+      "not_found": "Generation job not found.",
+      "network_error": "The network request failed. Try again; the same submission will not charge twice."
+    },
+    "statuses": {
+      "queued": "Queued",
+      "submitting": "Submitting",
+      "processing": "Generating",
+      "finalizing": "Saving",
+      "succeeded": "Complete",
+      "failed": "Generation failed",
+      "completed": "Complete",
+      "partially_failed": "Partially failed"
+    },
+    "templates": {
+      "heading": "Featured templates",
+      "count": "{count} templates",
+      "empty": "No templates available",
+      "use": "Use template {name}"
+    },
+    "results": {
+      "imageAlt": "Generated image: {prompt}",
+      "download": "Download",
+      "retry": "Retry",
+      "retrying": "Retrying",
+      "refunded": "Credit refunded",
+      "partialNotice": "Some images failed. Failed credits were refunded.",
+      "failedNotice": "This generation failed and its credits were refunded."
+    },
+    "workspace": {
+      "title": "Image generation workspace",
+      "promptSection": "Prompt and settings",
+      "statusAria": "Credits and job status",
+      "activeCount": "{count} active jobs",
+      "pollError": "Status refresh failed. Retrying automatically."
+    },
+    "batches": {
+      "heading": "Current jobs",
+      "empty": "No active jobs",
+      "imageCount": "{count} images"
+    },
+    "recent": {
+      "heading": "Recent works",
+      "emptyTitle": "No works yet",
+      "emptyBody": "Generated images will appear here after you submit a prompt."
+    }
+  },
   "Email": {
     "brand": "AI Image Generator",
     "verification": {

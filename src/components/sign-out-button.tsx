@@ -30,7 +30,7 @@ export function SignOutButton({ label }: { label: string }) {
       onClick={handleSignOut}
       disabled={isPending}
       aria-busy={isPending}
-      className="text-muted hover:bg-canvas hover:text-foreground inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors disabled:cursor-wait disabled:opacity-60"
+      className="text-muted hover:bg-canvas hover:text-foreground inline-flex min-h-11 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium transition-colors disabled:cursor-wait disabled:opacity-60"
     >
       <LogOut aria-hidden="true" size={16} strokeWidth={1.8} />
       <span>{label}</span>

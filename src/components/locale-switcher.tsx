@@ -37,7 +37,7 @@ export function LocaleSwitcher({
             href={pathname}
             locale={option.locale}
             aria-current={isCurrent ? "true" : undefined}
-            className={`rounded-[4px] px-2 py-1 text-xs font-medium transition-colors ${
+            className={`inline-flex min-h-11 items-center justify-center rounded-[4px] px-3 text-xs font-medium transition-colors ${
               isCurrent
                 ? "bg-foreground text-white"
                 : "text-muted hover:bg-canvas hover:text-foreground"

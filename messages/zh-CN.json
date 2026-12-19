@@ -22,6 +22,86 @@
     "title": "AI 图片生成",
     "description": "从一条文字提示开始创作图片。"
   },
+  "Workspace": {
+    "prompt": {
+      "label": "提示词",
+      "placeholder": "描述主体、光线、构图与风格",
+      "characterCount": "{count}/1000",
+      "credits": "剩余 {credits} 张",
+      "signInCredits": "登录后查看额度",
+      "aspectRatio": "图片比例",
+      "count": "生成数量",
+      "decreaseCount": "减少生成数量",
+      "increaseCount": "增加生成数量",
+      "generate": "生成图片",
+      "generating": "正在提交",
+      "retrySubmit": "重试提交",
+      "unauthHint": "提交后将前往登录，并保留当前提示词和参数。",
+      "templateLabel": "风格模板",
+      "noTemplate": "不使用模板",
+      "prefixApplied": "已应用模板前缀",
+      "prefixOverflow": "模板前缀过长，请缩短提示词。"
+    },
+    "errors": {
+      "invalid_input": "提示词或参数无效，请检查后重试。",
+      "unverified_email": "请先验证邮箱再生成图片。",
+      "insufficient_credits": "额度不足，请调整生成数量。",
+      "rate_limited": "请求过于频繁，请稍后再试。",
+      "provider_rejected": "服务拒绝了这次生成，请调整提示词后重试。",
+      "provider_timeout": "生成超时，额度已退回。",
+      "provider_unavailable": "图像服务暂时不可用，额度已退回。",
+      "download_failed": "图片保存失败，额度已退回。",
+      "storage_failed": "图片存储失败，额度已退回。",
+      "internal_error": "出现错误，请稍后重试。失败任务会自动退回额度。",
+      "unauthorized": "登录状态已失效，请重新登录。",
+      "forbidden": "当前账号无法执行此操作。",
+      "idempotency_conflict": "此次提交发生冲突，请重新提交。",
+      "not_found": "未找到该任务。",
+      "network_error": "网络连接失败，请重试。相同提交不会重复扣费。"
+    },
+    "statuses": {
+      "queued": "排队中",
+      "submitting": "正在提交",
+      "processing": "正在生成",
+      "finalizing": "正在保存",
+      "succeeded": "已完成",
+      "failed": "生成失败",
+      "completed": "已完成",
+      "partially_failed": "部分失败"
+    },
+    "templates": {
+      "heading": "精选模板",
+      "count": "{count} 个模板",
+      "empty": "暂无可用模板",
+      "use": "使用模板 {name}"
+    },
+    "results": {
+      "imageAlt": "生成的图片：{prompt}",
+      "download": "下载",
+      "retry": "重试",
+      "retrying": "正在重试",
+      "refunded": "额度已退回",
+      "partialNotice": "部分图片未生成，失败项已退款。",
+      "failedNotice": "本次生成失败，额度已退回。"
+    },
+    "workspace": {
+      "title": "图片生成工作台",
+      "promptSection": "提示词与参数",
+      "statusAria": "额度与任务状态",
+      "activeCount": "{count} 个进行中任务",
+      "pollError": "状态刷新失败，将自动重试。"
+    },
+    "batches": {
+      "heading": "当前任务",
+      "empty": "暂无进行中的任务",
+      "imageCount": "{count} 张"
+    },
+    "recent": {
+      "heading": "最近作品",
+      "emptyTitle": "还没有作品",
+      "emptyBody": "提交提示词后，生成结果会出现在这里。"
+    }
+  },
   "Email": {
     "brand": "AI 图片生成",
     "verification": {

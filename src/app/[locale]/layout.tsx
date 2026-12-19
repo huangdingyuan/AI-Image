@@ -51,23 +51,37 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
     <html lang={locale}>
       <body className="bg-canvas text-foreground min-h-screen font-sans antialiased">
         <NextIntlClientProvider locale={locale} messages={messages}>
-          <div className="flex min-h-screen flex-col">
-            <header className="border-border bg-surface border-b">
-              <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center gap-x-5 gap-y-3 px-4 py-3">
-                <Link
-                  href="/"
-                  className="inline-flex items-center gap-2 text-sm font-semibold tracking-tight"
-                >
-                  <Images aria-hidden="true" size={18} strokeWidth={2} className="text-accent" />
-                  <span>{t("brand")}</span>
-                </Link>
+          <div className="flex min-h-screen flex-col lg:h-dvh lg:overflow-hidden">
+            <header className="border-border bg-surface shrink-0 border-b">
+              <div className="mx-auto flex w-full max-w-7xl flex-col gap-2 px-4 py-2 lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-5 lg:gap-y-3 lg:py-3">
+                <div className="flex w-full min-w-0 items-center justify-between gap-3 lg:w-auto lg:justify-start">
+                  <Link
+                    href="/"
+                    className="inline-flex min-h-11 shrink-0 items-center gap-2 text-sm font-semibold"
+                  >
+                    <Images aria-hidden="true" size={18} strokeWidth={2} className="text-accent" />
+                    <span>{t("brand")}</span>
+                  </Link>
 
-                <nav aria-label={t("ariaLabel")} className="flex flex-wrap items-center gap-1">
+                  <div className="lg:hidden">
+                    <LocaleSwitcher
+                      currentLocale={locale}
+                      ariaLabel={t("language")}
+                      zhCNLabel={t("chinese")}
+                      enLabel={t("english")}
+                    />
+                  </div>
+                </div>
+
+                <nav
+                  aria-label={t("ariaLabel")}
+                  className="no-scrollbar flex w-full min-w-0 items-center gap-0.5 overflow-x-auto lg:w-auto lg:flex-wrap lg:gap-1 lg:overflow-visible"
+                >
                   {navigationItems.map(({ href, label, Icon }) => (
                     <Link
                       key={href}
                       href={href}
-                      className="text-muted hover:bg-canvas hover:text-foreground inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors"
+                      className="text-muted hover:bg-canvas hover:text-foreground inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md px-2 text-xs font-medium whitespace-nowrap transition-colors lg:px-2.5 lg:text-sm"
                     >
                       <Icon aria-hidden="true" size={16} strokeWidth={1.8} />
                       <span>{label}</span>
@@ -76,7 +90,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
                   {currentUser?.role === "admin" ? (
                     <Link
                       href="/admin"
-                      className="text-muted hover:bg-canvas hover:text-foreground inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors"
+                      className="text-muted hover:bg-canvas hover:text-foreground inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md px-2 text-xs font-medium whitespace-nowrap transition-colors lg:px-2.5 lg:text-sm"
                     >
                       <Shield aria-hidden="true" size={16} strokeWidth={1.8} />
                       <span>{t("admin")}</span>
@@ -84,13 +98,15 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
                   ) : null}
                 </nav>
 
-                <div className="ml-auto flex flex-wrap items-center gap-2">
-                  <LocaleSwitcher
-                    currentLocale={locale}
-                    ariaLabel={t("language")}
-                    zhCNLabel={t("chinese")}
-                    enLabel={t("english")}
-                  />
+                <div className="flex min-w-0 flex-wrap items-center gap-2 self-end lg:ml-auto lg:flex-nowrap lg:self-auto">
+                  <div className="hidden lg:block">
+                    <LocaleSwitcher
+                      currentLocale={locale}
+                      ariaLabel={t("language")}
+                      zhCNLabel={t("chinese")}
+                      enLabel={t("english")}
+                    />
+                  </div>
 
                   {currentUser ? (
                     <div className="flex items-center gap-1">
@@ -106,14 +122,14 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
                     <div className="flex items-center gap-1">
                       <Link
                         href="/login"
-                        className="text-muted hover:bg-canvas hover:text-foreground inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors"
+                        className="text-muted hover:bg-canvas hover:text-foreground inline-flex min-h-11 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium whitespace-nowrap transition-colors"
                       >
                         <LogIn aria-hidden="true" size={16} strokeWidth={1.8} />
                         <span>{t("login")}</span>
                       </Link>
                       <Link
                         href="/register"
-                        className="bg-foreground hover:bg-accent inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium text-white transition-colors"
+                        className="bg-foreground hover:bg-accent hover:text-foreground inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 text-sm font-medium whitespace-nowrap text-white transition-colors"
                       >
                         <UserPlus aria-hidden="true" size={16} strokeWidth={1.8} />
                         <span>{t("register")}</span>
@@ -124,7 +140,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
               </div>
             </header>
 
-            <div className="flex flex-1 flex-col">{children}</div>
+            <div className="flex min-h-0 flex-1 flex-col">{children}</div>
           </div>
         </NextIntlClientProvider>
       </body>
