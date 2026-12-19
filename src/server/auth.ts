@@ -4,6 +4,7 @@ import { z } from "zod";
 import { SUPPORTED_LOCALES } from "@/config/product";
 import { db } from "@/server/db/client";
 import { account, session, user, verification } from "@/server/db/schema";
+import { grantWelcomeCreditsForVerifiedUser } from "@/server/credits/service";
 import { sendPasswordResetEmail, sendVerificationEmail } from "@/server/email/client";
 import { env } from "@/server/env";
 
@@ -33,6 +34,8 @@ export const auth = betterAuth({
   },
   emailVerification: {
     sendOnSignUp: true,
+    sendOnSignIn: true,
+    autoSignInAfterVerification: true,
     sendVerificationEmail: async ({ user: authUser, url }) => {
       await sendVerificationEmail({
         to: authUser.email,
@@ -40,6 +43,9 @@ export const auth = betterAuth({
         locale: getUserLocale(authUser),
         url,
       });
+    },
+    afterEmailVerification: async (verifiedUser) => {
+      await grantWelcomeCreditsForVerifiedUser(verifiedUser.id);
     },
   },
   advanced: {

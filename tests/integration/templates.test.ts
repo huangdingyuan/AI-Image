@@ -8,6 +8,7 @@ import { db, pool } from "@/server/db/client";
 import { adminAuditLog, template, user } from "@/server/db/schema";
 import {
   createTemplate,
+  getEnabledTemplateCover,
   listEnabledTemplates,
   setTemplateEnabled,
   updateTemplate,
@@ -103,6 +104,11 @@ describe("template domain", () => {
       enabled: false,
       reason: "  Take poster offline for review  ",
     });
+    await expect(getEnabledTemplateCover(hidden.slug)).rejects.toThrow("TEMPLATE_NOT_FOUND");
+    await expect(getEnabledTemplateCover(first.slug)).resolves.toEqual({
+      coverKey: `templates/${first.slug}/cover.webp`,
+    });
+    await expect(getEnabledTemplateCover("../secrets")).rejects.toThrow("TEMPLATE_NOT_FOUND");
 
     const listed = await listEnabledTemplates();
     expect(listed.map((item) => item.id)).toEqual([first.id, second.id]);

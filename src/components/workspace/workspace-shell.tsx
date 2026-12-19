@@ -34,6 +34,7 @@ export type WorkspaceShellProps = {
   templates: TemplateView[];
   initialBatches: WorkspaceBatch[];
   recentWorks: RecentWork[];
+  initialDraft?: Partial<GenerationDraft>;
 };
 
 type IdempotencyRecord = {
@@ -94,10 +95,14 @@ export function WorkspaceShell({
   templates,
   initialBatches,
   recentWorks,
+  initialDraft,
 }: WorkspaceShellProps) {
   const copy = getWorkspaceMessages(locale);
   const router = useRouter();
-  const [draft, setDraft] = useState<GenerationDraft>(DEFAULT_GENERATION_DRAFT);
+  const [draft, setDraft] = useState<GenerationDraft>({
+    ...DEFAULT_GENERATION_DRAFT,
+    ...initialDraft,
+  });
   const [credits, setCredits] = useState<number | null>(initialCredits);
   const [batches, setBatches] = useState<WorkspaceBatch[]>(initialBatches);
   const batchesRef = useRef(initialBatches);

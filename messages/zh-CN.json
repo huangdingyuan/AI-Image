@@ -22,6 +22,213 @@
     "title": "AI 图片生成",
     "description": "从一条文字提示开始创作图片。"
   },
+  "Common": {
+    "loading": "正在加载",
+    "loadError": "页面加载失败，请重试。",
+    "retry": "重试"
+  },
+  "Auth": {
+    "shared": {
+      "working": "正在处理…",
+      "emailLabel": "邮箱",
+      "emailPlaceholder": "you@example.com",
+      "passwordLabel": "密码",
+      "passwordPlaceholder": "至少 8 个字符",
+      "confirmPasswordLabel": "确认密码",
+      "confirmPasswordPlaceholder": "再次输入密码",
+      "nameLabel": "姓名",
+      "namePlaceholder": "我们希望如何称呼你？",
+      "validationName": "请输入姓名。",
+      "validationEmail": "请输入有效的邮箱地址。",
+      "validationPasswordMin": "密码至少需要 8 个字符。",
+      "validationPasswordMax": "密码不能超过 128 个字符。",
+      "validationPasswordMatch": "两次输入的密码不一致。",
+      "errors": {
+        "generic": "请求未能完成，请重试。",
+        "network": "网络连接失败，请检查网络后重试。",
+        "invalid_credentials": "邮箱或密码不正确。",
+        "email_not_verified": "请先验证邮箱再登录。",
+        "invalid_input": "请检查输入的信息后重试。",
+        "invalid_email": "请输入有效的邮箱地址。",
+        "password_too_short": "密码至少需要 8 个字符。",
+        "password_too_long": "密码不能超过 128 个字符。",
+        "invalid_token": "链接无效或已失效，请重新获取。",
+        "token_expired": "链接已过期，请重新获取。",
+        "email_mismatch": "请使用当前登录账号的邮箱地址。"
+      }
+    },
+    "login": {
+      "title": "登录",
+      "description": "登录后生成、保存并管理你的图片。",
+      "submit": "登录",
+      "submitting": "正在登录",
+      "forgot": "忘记密码？",
+      "noAccount": "还没有账号？",
+      "register": "创建账号",
+      "resend": "验证邮箱或重新发送链接",
+      "success": "登录成功。"
+    },
+    "register": {
+      "title": "创建账号",
+      "description": "验证邮箱后可获得 30 个欢迎额度。",
+      "submit": "创建账号",
+      "submitting": "正在创建账号",
+      "haveAccount": "已有账号？",
+      "signIn": "登录",
+      "checkTitle": "请查收邮件",
+      "checkBody": "我们已向 {email} 发送验证链接。打开链接即可激活账号并获得 30 个欢迎额度。",
+      "checkHint": "链接一小时内有效。",
+      "resend": "重新发送验证邮件",
+      "resending": "正在发送",
+      "resent": "新的验证邮件已发送。"
+    },
+    "verify": {
+      "title": "验证邮箱",
+      "description": "验证邮箱后账号将生效，并获得欢迎额度。",
+      "checking": "正在检查验证状态。",
+      "verifiedTitle": "邮箱已验证",
+      "verifiedBody": "账号已启用，欢迎额度已可用。",
+      "credits": "当前余额：{credits} 个额度",
+      "continue": "继续生成图片",
+      "unverifiedTitle": "请查收邮件",
+      "unverifiedBody": "打开邮件中的验证链接即可激活账号。",
+      "errorTitle": "验证链接有问题",
+      "errorBody": "链接无效或已过期，请在下方重新发送。",
+      "resendHeading": "重新发送验证链接",
+      "resendLabel": "账号邮箱",
+      "resendButton": "发送验证邮件",
+      "resending": "正在发送",
+      "resent": "如果该邮箱有待验证账号，新的验证链接已发出。"
+    },
+    "forgot": {
+      "title": "忘记密码",
+      "description": "输入账号邮箱，我们会发送一条一小时内有效的重置链接。",
+      "submit": "发送重置链接",
+      "submitting": "正在发送重置链接",
+      "sentTitle": "请查收邮件",
+      "sentBody": "如果该邮箱存在账号，密码重置链接已发出。",
+      "back": "返回登录"
+    },
+    "reset": {
+      "title": "设置新密码",
+      "description": "密码至少 8 个字符。链接只能使用一次，并在一小时后失效。",
+      "submit": "保存新密码",
+      "submitting": "正在保存密码",
+      "missingToken": "重置链接缺少令牌，请重新申请密码重置。",
+      "requestNew": "重新获取链接",
+      "successTitle": "密码已更新",
+      "successBody": "密码已修改，请使用新密码登录。",
+      "signIn": "登录"
+    }
+  },
+  "WorksPage": {
+    "title": "我的作品",
+    "description": "查看生成历史、管理私有图片，并重试失败项。",
+    "filterLabel": "筛选生成历史",
+    "filters": {
+      "all": "全部",
+      "inProgress": "进行中",
+      "completed": "已完成",
+      "failed": "失败"
+    },
+    "loading": "正在加载作品",
+    "loadMore": "加载更多",
+    "loadingMore": "正在加载",
+    "loadError": "作品加载失败，请重试。",
+    "emptyTitle": "还没有作品",
+    "emptyBody": "生成的图片和任务历史会显示在这里。",
+    "startGenerating": "开始生成",
+    "imageCount": "{count} 张图片",
+    "partialNotice": "部分图片生成失败，失败项额度已退回。",
+    "failedNotice": "本次生成失败，额度已退回。",
+    "processingBody": "此项仍在生成，刷新页面后可查看最新结果。",
+    "download": "下载",
+    "delete": "删除作品",
+    "confirmTitle": "确认删除这张作品？",
+    "confirmBody": "删除后它将从作品页消失，且无法在画廊中恢复。",
+    "confirmDelete": "确认删除",
+    "cancel": "取消",
+    "deleting": "正在删除",
+    "deleted": "作品已删除。",
+    "retry": "重试",
+    "unavailable": "作品已删除或暂时不可用。",
+    "refunded": "额度已退回",
+    "errors": {
+      "unauthorized": "登录状态已失效，请重新登录。",
+      "forbidden": "你无法访问这张作品。",
+      "not_found": "这张作品已不可用。",
+      "generic": "操作未能完成，请重试。"
+    }
+  },
+  "TemplatesPage": {
+    "title": "模板",
+    "description": "选择一个视觉方向，自动应用提示词前缀与图片比例后开始创作。",
+    "emptyTitle": "暂无可用模板",
+    "emptyBody": "发布并启用模板后会显示在这里。",
+    "useTemplate": "使用模板",
+    "coverAlt": "{name} 的封面图",
+    "ratio": "{ratio} 图片比例"
+  },
+  "AccountPage": {
+    "title": "个人中心",
+    "description": "查看账号身份、额度流水、语言偏好与账号管理操作。",
+    "profile": {
+      "heading": "账号信息",
+      "name": "姓名",
+      "email": "邮箱",
+      "status": "验证状态",
+      "memberSince": "创建时间",
+      "verified": "已验证",
+      "pending": "待验证"
+    },
+    "credits": {
+      "heading": "额度",
+      "balance": "当前余额",
+      "amount": "{credits} 个额度",
+      "ledgerHeading": "额度流水",
+      "ledgerNote": "流水为只读记录，并保留每次变动后的余额。",
+      "empty": "暂无额度记录。",
+      "type": "类型",
+      "change": "变动",
+      "balanceAfter": "变动后余额",
+      "date": "时间",
+      "types": {
+        "welcome_grant": "欢迎额度",
+        "generation_consume": "生成图片",
+        "generation_refund": "失败退款",
+        "admin_adjust": "账号调整"
+      }
+    },
+    "locale": {
+      "heading": "语言",
+      "description": "选择之后访问账号时使用的界面语言。",
+      "label": "账号语言",
+      "chinese": "中文（zh-CN）",
+      "english": "English",
+      "save": "保存语言",
+      "saving": "正在保存语言",
+      "saved": "语言已更新。",
+      "invalid": "请选择中文或 English。",
+      "error": "语言保存失败，请重试。"
+    },
+    "delete": {
+      "heading": "删除账号",
+      "description": "删除账号会取消进行中的生成、退回对应额度、移除私有作品、退出所有设备，并将身份信息匿名化。",
+      "recentHint": "出于安全考虑，此操作需要最近 15 分钟内完成过登录。",
+      "staleTitle": "请重新登录后再删除",
+      "staleBody": "退出登录后重新登录，以创建新的已验证会话。",
+      "confirmationLabel": "输入邮箱以确认",
+      "confirmationHelp": "请完整输入 {email}。",
+      "button": "永久删除账号",
+      "deleting": "正在删除账号",
+      "errors": {
+        "confirmation_mismatch": "输入的邮箱与当前账号不一致。",
+        "recent_auth_required": "请退出后重新登录，再删除账号。",
+        "unauthorized": "登录状态已失效，请重新登录。",
+        "generic": "账号删除失败，当前未做任何更改，请重试。"
+      }
+    }
+  },
   "Workspace": {
     "prompt": {
       "label": "提示词",

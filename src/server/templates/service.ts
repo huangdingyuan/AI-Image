@@ -1,4 +1,4 @@
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/server/db/client";
 import { adminAuditLog, template, user } from "@/server/db/schema";
 import type { DbTransaction } from "@/server/db/types";
@@ -47,6 +47,19 @@ export async function listEnabledTemplates() {
     .from(template)
     .where(eq(template.enabled, true))
     .orderBy(asc(template.sortOrder), asc(template.createdAt), asc(template.id));
+}
+
+export async function getEnabledTemplateCover(slug: string): Promise<{ coverKey: string }> {
+  const parsedSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) ? slug : null;
+  if (!parsedSlug) throw new TemplateNotFoundError();
+
+  const [row] = await db
+    .select({ coverKey: template.coverKey })
+    .from(template)
+    .where(and(eq(template.slug, parsedSlug), eq(template.enabled, true)))
+    .limit(1);
+  if (!row) throw new TemplateNotFoundError();
+  return row;
 }
 
 export async function createTemplate(input: CreateTemplateInput) {

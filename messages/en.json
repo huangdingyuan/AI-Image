@@ -22,6 +22,213 @@
     "title": "AI image generator",
     "description": "Start creating from a text prompt."
   },
+  "Common": {
+    "loading": "Loading",
+    "loadError": "This page could not be loaded. Try again.",
+    "retry": "Try again"
+  },
+  "Auth": {
+    "shared": {
+      "working": "Working...",
+      "emailLabel": "Email",
+      "emailPlaceholder": "you@example.com",
+      "passwordLabel": "Password",
+      "passwordPlaceholder": "At least 8 characters",
+      "confirmPasswordLabel": "Confirm password",
+      "confirmPasswordPlaceholder": "Enter your password again",
+      "nameLabel": "Name",
+      "namePlaceholder": "How should we address you?",
+      "validationName": "Enter your name.",
+      "validationEmail": "Enter a valid email address.",
+      "validationPasswordMin": "Use at least 8 characters.",
+      "validationPasswordMax": "Use no more than 128 characters.",
+      "validationPasswordMatch": "The passwords do not match.",
+      "errors": {
+        "generic": "We could not complete that request. Try again.",
+        "network": "The network request failed. Check your connection and try again.",
+        "invalid_credentials": "The email or password is incorrect.",
+        "email_not_verified": "Verify your email before signing in.",
+        "invalid_input": "Check the details you entered and try again.",
+        "invalid_email": "Enter a valid email address.",
+        "password_too_short": "Use at least 8 characters for your password.",
+        "password_too_long": "Use no more than 128 characters for your password.",
+        "invalid_token": "This link is invalid or has expired. Request a new one.",
+        "token_expired": "This link has expired. Request a new one.",
+        "email_mismatch": "Use the email address for the account you are signed in to."
+      }
+    },
+    "login": {
+      "title": "Sign in",
+      "description": "Sign in to generate, save, and manage your images.",
+      "submit": "Sign in",
+      "submitting": "Signing in",
+      "forgot": "Forgot password?",
+      "noAccount": "New here?",
+      "register": "Create an account",
+      "resend": "Verify email or resend the link",
+      "success": "Signed in."
+    },
+    "register": {
+      "title": "Create account",
+      "description": "Start with 30 welcome credits after you verify your email.",
+      "submit": "Create account",
+      "submitting": "Creating account",
+      "haveAccount": "Already have an account?",
+      "signIn": "Sign in",
+      "checkTitle": "Check your inbox",
+      "checkBody": "We sent a verification link to {email}. Open it to activate your account and add your 30 welcome credits.",
+      "checkHint": "The link expires in one hour.",
+      "resend": "Resend verification email",
+      "resending": "Sending",
+      "resent": "A new verification email was sent."
+    },
+    "verify": {
+      "title": "Verify email",
+      "description": "Email verification activates your account and adds your welcome credits.",
+      "checking": "Checking your verification status.",
+      "verifiedTitle": "Email verified",
+      "verifiedBody": "Your account is active. Your welcome credits are available.",
+      "credits": "Current balance: {credits} credits",
+      "continue": "Continue to the generator",
+      "unverifiedTitle": "Check your inbox",
+      "unverifiedBody": "Open the verification link we emailed you to activate the account.",
+      "errorTitle": "Verification link problem",
+      "errorBody": "This link is invalid or has expired. Send a new link below.",
+      "resendHeading": "Send a new verification link",
+      "resendLabel": "Account email",
+      "resendButton": "Send verification email",
+      "resending": "Sending",
+      "resent": "If an unverified account exists for that email, a new link is on its way."
+    },
+    "forgot": {
+      "title": "Forgot password",
+      "description": "Enter your account email and we will send a one-hour reset link.",
+      "submit": "Send reset link",
+      "submitting": "Sending reset link",
+      "sentTitle": "Check your inbox",
+      "sentBody": "If an account exists for that email, a password reset link is on its way.",
+      "back": "Back to sign in"
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "description": "Use at least 8 characters. This link works once and expires after one hour.",
+      "submit": "Save new password",
+      "submitting": "Saving password",
+      "missingToken": "This reset link is missing a token. Request a new password reset.",
+      "requestNew": "Request a new link",
+      "successTitle": "Password updated",
+      "successBody": "Your password has been changed. Sign in with the new password.",
+      "signIn": "Sign in"
+    }
+  },
+  "WorksPage": {
+    "title": "Works",
+    "description": "Browse generation history, manage private images, and retry failed items.",
+    "filterLabel": "Filter generation history",
+    "filters": {
+      "all": "All",
+      "inProgress": "In progress",
+      "completed": "Completed",
+      "failed": "Failed"
+    },
+    "loading": "Loading works",
+    "loadMore": "Load more",
+    "loadingMore": "Loading more",
+    "loadError": "Works could not be loaded. Try again.",
+    "emptyTitle": "No works yet",
+    "emptyBody": "Generated images and their history will appear here.",
+    "startGenerating": "Start generating",
+    "imageCount": "{count} images",
+    "partialNotice": "Some images failed. Failed credits were refunded.",
+    "failedNotice": "This generation failed and its credits were refunded.",
+    "processingBody": "This item is still running. Refresh the page to check for the finished image.",
+    "download": "Download",
+    "delete": "Delete work",
+    "confirmTitle": "Delete this work?",
+    "confirmBody": "It will disappear from Works. This cannot be undone in the gallery.",
+    "confirmDelete": "Confirm delete",
+    "cancel": "Cancel",
+    "deleting": "Deleting",
+    "deleted": "Work deleted.",
+    "retry": "Retry",
+    "unavailable": "This work was deleted or is no longer available.",
+    "refunded": "Credit refunded",
+    "errors": {
+      "unauthorized": "Your session expired. Sign in again.",
+      "forbidden": "You cannot access that work.",
+      "not_found": "That work is no longer available.",
+      "generic": "The action could not be completed. Try again."
+    }
+  },
+  "TemplatesPage": {
+    "title": "Templates",
+    "description": "Choose a visual direction and start with its prompt prefix and aspect ratio already applied.",
+    "emptyTitle": "No templates available",
+    "emptyBody": "Enabled templates will appear here when they are published.",
+    "useTemplate": "Use template",
+    "coverAlt": "Cover image for {name}",
+    "ratio": "{ratio} aspect ratio"
+  },
+  "AccountPage": {
+    "title": "Account",
+    "description": "Review your identity, credit ledger, language, and account controls.",
+    "profile": {
+      "heading": "Profile",
+      "name": "Name",
+      "email": "Email",
+      "status": "Verification",
+      "memberSince": "Member since",
+      "verified": "Verified",
+      "pending": "Verification pending"
+    },
+    "credits": {
+      "heading": "Credits",
+      "balance": "Current balance",
+      "amount": "{credits} credits",
+      "ledgerHeading": "Credit ledger",
+      "ledgerNote": "Ledger entries are read-only and keep the balance shown after each change.",
+      "empty": "No credit activity yet.",
+      "type": "Activity",
+      "change": "Change",
+      "balanceAfter": "Balance after",
+      "date": "Date",
+      "types": {
+        "welcome_grant": "Welcome credits",
+        "generation_consume": "Image generation",
+        "generation_refund": "Failed image refund",
+        "admin_adjust": "Account adjustment"
+      }
+    },
+    "locale": {
+      "heading": "Language",
+      "description": "Choose the language saved to your account for future visits.",
+      "label": "Account language",
+      "chinese": "Chinese (zh-CN)",
+      "english": "English",
+      "save": "Save language",
+      "saving": "Saving language",
+      "saved": "Language updated.",
+      "invalid": "Choose Chinese or English.",
+      "error": "The language could not be updated. Try again."
+    },
+    "delete": {
+      "heading": "Delete account",
+      "description": "Deletion cancels active generations, refunds their credits, removes private works, signs out every device, and anonymizes your identity.",
+      "recentHint": "For security, this action requires a sign-in from the last 15 minutes.",
+      "staleTitle": "Sign in again before deleting",
+      "staleBody": "Sign out, then sign back in to create a recent authenticated session.",
+      "confirmationLabel": "Type your email to confirm",
+      "confirmationHelp": "Enter {email} exactly.",
+      "button": "Delete account permanently",
+      "deleting": "Deleting account",
+      "errors": {
+        "confirmation_mismatch": "The typed email does not match this account.",
+        "recent_auth_required": "Sign out and sign in again before deleting your account.",
+        "unauthorized": "Your session expired. Sign in again.",
+        "generic": "The account could not be deleted. No changes were made; try again."
+      }
+    }
+  },
   "Workspace": {
     "prompt": {
       "label": "Prompt",

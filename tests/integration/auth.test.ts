@@ -57,4 +57,55 @@ describe("Better Auth email signup", () => {
       ]),
     );
   });
+
+  it("grants welcome credits once through the verified Better Auth flow", async () => {
+    const email = `verified-${randomUUID()}@example.com`;
+    clearFakeEmailOutbox();
+
+    const signup = await auth.api.signUpEmail({
+      body: {
+        name: "Grace",
+        email,
+        password: "correct-horse-battery",
+        locale: "en",
+      },
+    });
+    const verificationEmail = getFakeEmailOutbox().find(
+      (message) => message.kind === "verification" && message.to === email,
+    );
+    const verificationUrl = verificationEmail?.text.match(/https?:\/\/\S+/)?.[0];
+    expect(verificationUrl).toBeTruthy();
+    const token = new URL(verificationUrl!).searchParams.get("token");
+    expect(token).toBeTruthy();
+
+    const beforeWallet = await db
+      .select()
+      .from(creditWallet)
+      .where(eq(creditWallet.userId, signup.user.id));
+    expect(beforeWallet).toHaveLength(0);
+
+    await auth.api.verifyEmail({ query: { token: token! } });
+    await auth.api.verifyEmail({ query: { token: token! } });
+
+    const [verifiedUser] = await db.select().from(user).where(eq(user.id, signup.user.id));
+    expect(verifiedUser?.emailVerified).toBe(true);
+    expect(verifiedUser?.locale).toBe("en");
+
+    const [wallet] = await db
+      .select()
+      .from(creditWallet)
+      .where(eq(creditWallet.userId, signup.user.id));
+    const grants = await db
+      .select()
+      .from(creditTransaction)
+      .where(eq(creditTransaction.userId, signup.user.id));
+    expect(wallet?.balance).toBe(30);
+    expect(grants).toHaveLength(1);
+    expect(grants[0]).toMatchObject({
+      type: "welcome_grant",
+      amount: 30,
+      balanceAfter: 30,
+      idempotencyKey: `welcome:${signup.user.id}`,
+    });
+  });
 });

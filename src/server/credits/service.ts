@@ -1,6 +1,7 @@
 import { and, asc, eq, gte, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { PRODUCT_RULES } from "@/config/product";
+import { db } from "@/server/db/client";
 import type { DbTransaction } from "@/server/db/types";
 import {
   adminAuditLog,
@@ -134,6 +135,25 @@ export async function grantWelcomeCredits(tx: DbTransaction, userId: string): Pr
     idempotencyKey,
   });
   return balance;
+}
+
+export async function grantWelcomeCreditsForVerifiedUser(userId: string): Promise<number> {
+  return db.transaction(async (tx) => {
+    const [account] = await tx
+      .select({
+        emailVerified: user.emailVerified,
+        disabledAt: user.disabledAt,
+      })
+      .from(user)
+      .where(eq(user.id, userId))
+      .limit(1)
+      .for("update");
+
+    if (!account || !account.emailVerified || account.disabledAt !== null) {
+      throw new CreditAuthorizationError();
+    }
+    return grantWelcomeCredits(tx, userId);
+  });
 }
 
 export async function chargeGeneration(

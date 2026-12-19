@@ -145,4 +145,34 @@ describe("localized workspace page", () => {
     expect(mocks.capturedProps?.templates[0]).not.toHaveProperty("coverKey");
     expect(JSON.stringify(mocks.capturedProps)).not.toContain(templateRow.coverKey);
   });
+
+  it("prefills an enabled template and retry draft from safe query parameters", async () => {
+    mocks.getSession.mockResolvedValue(null);
+    mocks.listEnabledTemplates.mockResolvedValue([templateRow]);
+
+    const page = await HomePage({
+      params: Promise.resolve({ locale: "en" }),
+      searchParams: Promise.resolve({
+        prompt: "A gallery retry",
+        aspectRatio: "16:9",
+        count: "1",
+      }),
+    });
+    renderToStaticMarkup(page);
+    expect(mocks.capturedProps?.initialDraft).toEqual({
+      prompt: "A gallery retry",
+      aspectRatio: "16:9",
+      count: 1,
+    });
+
+    const templatePage = await HomePage({
+      params: Promise.resolve({ locale: "en" }),
+      searchParams: Promise.resolve({ template: "editorial" }),
+    });
+    renderToStaticMarkup(templatePage);
+    expect(mocks.capturedProps?.initialDraft).toEqual({
+      aspectRatio: "4:3",
+      templateId: templateRow.id,
+    });
+  });
 });
