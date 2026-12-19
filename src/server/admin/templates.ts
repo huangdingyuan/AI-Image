@@ -226,7 +226,7 @@ export async function updateTemplateAsAdmin(
   const { actorId: parsedActorId, id: templateId, coverKey: pendingCoverKey, ...values } = parsed;
   void pendingCoverKey;
   const [existing] = await db
-    .select({ id: template.id, coverKey: template.coverKey })
+    .select({ slug: template.slug })
     .from(template)
     .where(eq(template.id, templateId))
     .limit(1);
@@ -247,7 +247,7 @@ export async function updateTemplateAsAdmin(
     }
   }
 
-  const slug = values.slug ?? (await getTemplateSlug(templateId));
+  const slug = values.slug ?? existing.slug;
   const uploaded = await prepareCoverUpload(cover, slug, deps);
   try {
     const updated = await updateTemplate({
@@ -256,24 +256,11 @@ export async function updateTemplateAsAdmin(
       id: templateId,
       coverKey: uploaded.key,
     });
-    await deleteUploadedObject(uploaded.storage, existing.coverKey);
     return toAdminTemplate(updated);
   } catch (error) {
     await deleteUploadedObject(uploaded.storage, uploaded.key);
     throw mapMutationError(error);
   }
-}
-
-async function getTemplateSlug(templateId: string) {
-  const [row] = await db
-    .select({ slug: template.slug })
-    .from(template)
-    .where(eq(template.id, templateId))
-    .limit(1);
-  if (!row) {
-    throw new AdminServiceError("template_not_found", "template_not_found");
-  }
-  return row.slug;
 }
 
 export async function setTemplateEnabledAsAdmin(

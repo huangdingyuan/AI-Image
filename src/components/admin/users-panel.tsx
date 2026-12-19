@@ -323,7 +323,10 @@ export function UsersPanel({ locale, onNotice }: UsersPanelProps) {
                 max="1000"
                 required
                 value={amountInput}
-                onChange={(event) => setAmountInput(event.target.value)}
+                onChange={(event) => {
+                  setAmountInput(event.target.value);
+                  setIdempotencyKey(createAdminIdempotencyKey());
+                }}
                 aria-describedby="credit-adjustment-amount-help"
                 disabled={isSubmitting}
                 className="border-border bg-surface focus:border-accent mt-2 min-h-11 w-full rounded-md border px-3 text-sm outline-none disabled:opacity-60"
@@ -340,7 +343,10 @@ export function UsersPanel({ locale, onNotice }: UsersPanelProps) {
                 maxLength={500}
                 rows={3}
                 value={reasonInput}
-                onChange={(event) => setReasonInput(event.target.value)}
+                onChange={(event) => {
+                  setReasonInput(event.target.value);
+                  setIdempotencyKey(createAdminIdempotencyKey());
+                }}
                 placeholder={copy.AdminPage.users.reasonPlaceholder}
                 disabled={isSubmitting}
                 className="border-border bg-surface focus:border-accent mt-2 min-h-24 w-full resize-y rounded-md border px-3 py-2 text-sm outline-none disabled:opacity-60"

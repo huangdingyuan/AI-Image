@@ -24,7 +24,8 @@ function templateResponse() {
   };
 }
 
-function installFetchMock() {
+function installFetchMock(options: { creditResponses?: Response[] } = {}) {
+  let creditAttempt = 0;
   return vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
     const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
     const method = init?.method ?? "GET";
@@ -49,6 +50,9 @@ function installFetchMock() {
       });
     }
     if (url.endsWith(`/api/admin/users/${userId}/credits`) && method === "POST") {
+      const queuedResponse = options.creditResponses?.[creditAttempt];
+      creditAttempt += 1;
+      if (queuedResponse) return queuedResponse;
       return Response.json({ userId, balance: 15 });
     }
     if (url.startsWith("/api/admin/templates") && method === "GET") {
@@ -163,6 +167,69 @@ describe("AdminConsole", () => {
     expect(await screen.findByText("Credit balance updated to 15.")).toBeInTheDocument();
   });
 
+  it("rotates the credit idempotency key when the command reason or amount changes", async () => {
+    const fetchMock = installFetchMock({
+      creditResponses: [
+        Response.json({ error: "idempotency_conflict" }, { status: 409 }),
+        Response.json({ error: "idempotency_conflict" }, { status: 409 }),
+      ],
+    });
+    render(<AdminConsole locale="en" />);
+    await screen.findByText("ada@example.com");
+
+    fireEvent.click(screen.getByRole("button", { name: "Adjust credits" }));
+    const dialog = screen.getByRole("dialog", { name: "Adjust credits" });
+    fireEvent.change(within(dialog).getByLabelText("Credit change"), { target: { value: "10" } });
+    fireEvent.change(within(dialog).getByLabelText("Reason"), {
+      target: { value: "first support reason" },
+    });
+    const applyButton = within(dialog).getByRole("button", { name: "Apply adjustment" });
+    fireEvent.click(applyButton);
+    expect(
+      await within(dialog).findByText(
+        "This adjustment key was already used differently. Close and retry.",
+      ),
+    ).toBeInTheDocument();
+
+    fireEvent.change(within(dialog).getByLabelText("Reason"), {
+      target: { value: "second support reason" },
+    });
+    fireEvent.click(applyButton);
+
+    await waitFor(() => {
+      const attempts = fetchMock.mock.calls.filter(([url]) =>
+        String(url).endsWith(`/api/admin/users/${userId}/credits`),
+      );
+      expect(attempts).toHaveLength(2);
+      expect(applyButton).toBeEnabled();
+    });
+    const firstTwoAttempts = fetchMock.mock.calls.filter(([url]) =>
+      String(url).endsWith(`/api/admin/users/${userId}/credits`),
+    );
+    const firstKey = (
+      JSON.parse(String(firstTwoAttempts[0]?.[1]?.body)) as { idempotencyKey: string }
+    ).idempotencyKey;
+    const secondKey = (
+      JSON.parse(String(firstTwoAttempts[1]?.[1]?.body)) as { idempotencyKey: string }
+    ).idempotencyKey;
+    expect(secondKey).not.toBe(firstKey);
+
+    fireEvent.change(within(dialog).getByLabelText("Credit change"), { target: { value: "11" } });
+    fireEvent.click(applyButton);
+    await waitFor(() => {
+      const attempts = fetchMock.mock.calls.filter(([url]) =>
+        String(url).endsWith(`/api/admin/users/${userId}/credits`),
+      );
+      expect(attempts).toHaveLength(3);
+    });
+    const attempts = fetchMock.mock.calls.filter(([url]) =>
+      String(url).endsWith(`/api/admin/users/${userId}/credits`),
+    );
+    const thirdKey = (JSON.parse(String(attempts[2]?.[1]?.body)) as { idempotencyKey: string })
+      .idempotencyKey;
+    expect(thirdKey).not.toBe(secondKey);
+  });
+
   it("renders a bilingual template editor with preview, ratio, sort, enabled, and required audit reason", async () => {
     const fetchMock = installFetchMock();
     render(<AdminConsole locale="en" />);
@@ -173,6 +240,12 @@ describe("AdminConsole", () => {
     fireEvent.click(screen.getByRole("button", { name: "Create template" }));
 
     const dialog = screen.getByRole("dialog", { name: "Create template" });
+    const coverInput = within(dialog).getByLabelText("Cover image");
+    const coverLabel = coverInput.closest("label");
+    expect(coverLabel).toContainElement(coverInput);
+    expect(coverLabel).toHaveClass("min-h-11");
+    expect(coverLabel).toHaveClass("focus-within:ring-2");
+    expect(coverLabel).toHaveClass("focus-within:ring-accent");
     for (const label of [
       "Slug",
       "Chinese title",

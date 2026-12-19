@@ -84,13 +84,14 @@ function requestContentLength(request: Request) {
   return Number.isSafeInteger(value) && value >= 0 ? value : null;
 }
 
-export async function readAdminJsonObject(
+async function readBoundedRequestBody(
   request: Request,
-  maxBytes = MAX_ADMIN_JSON_BYTES,
-): Promise<Record<string, unknown>> {
+  maxBytes: number,
+  overflowError: AdminServiceError,
+): Promise<Buffer> {
   const contentLength = requestContentLength(request);
   if (contentLength !== null && contentLength > maxBytes) {
-    throw new AdminServiceError("payload_too_large", "payload_too_large");
+    throw overflowError;
   }
 
   const chunks: Buffer[] = [];
@@ -104,7 +105,7 @@ export async function readAdminJsonObject(
         totalBytes += value.byteLength;
         if (totalBytes > maxBytes) {
           await reader.cancel();
-          throw new AdminServiceError("payload_too_large", "payload_too_large");
+          throw overflowError;
         }
         chunks.push(Buffer.from(value));
       }
@@ -113,7 +114,19 @@ export async function readAdminJsonObject(
       throw new AdminServiceError("invalid_payload", "invalid_payload");
     }
   }
-  const text = Buffer.concat(chunks).toString("utf8");
+  return Buffer.concat(chunks);
+}
+
+export async function readAdminJsonObject(
+  request: Request,
+  maxBytes = MAX_ADMIN_JSON_BYTES,
+): Promise<Record<string, unknown>> {
+  const rawBody = await readBoundedRequestBody(
+    request,
+    maxBytes,
+    new AdminServiceError("payload_too_large", "payload_too_large"),
+  );
+  const text = rawBody.toString("utf8");
 
   try {
     const value: unknown = JSON.parse(text);
@@ -143,22 +156,31 @@ export async function readTemplateMultipart(
     requireCover: boolean;
     maxCoverBytes: number;
   },
+  deps: {
+    parseFormData?: (request: Request) => Promise<FormData>;
+  } = {},
 ): Promise<{ fields: Record<string, unknown>; cover?: TemplateCoverUpload }> {
   const contentType = request.headers.get("content-type")?.toLowerCase() ?? "";
   if (!contentType.startsWith("multipart/form-data")) {
     throw new AdminServiceError("invalid_payload", "invalid_payload");
   }
-  const contentLength = requestContentLength(request);
-  if (
-    contentLength !== null &&
-    contentLength > options.maxCoverBytes + MAX_MULTIPART_OVERHEAD_BYTES
-  ) {
-    throw new AdminServiceError("file_too_large", "file_too_large");
+  const rawBody = await readBoundedRequestBody(
+    request,
+    options.maxCoverBytes + MAX_MULTIPART_OVERHEAD_BYTES,
+    new AdminServiceError("file_too_large", "file_too_large"),
+  );
+  if (rawBody.byteLength === 0) {
+    throw new AdminServiceError("invalid_payload", "invalid_payload");
   }
 
   let form: FormData;
   try {
-    form = await request.formData();
+    const parsingRequest = new Request(request.url, {
+      method: request.method,
+      headers: request.headers,
+      body: new Uint8Array(rawBody),
+    });
+    form = await (deps.parseFormData?.(parsingRequest) ?? parsingRequest.formData());
   } catch {
     throw new AdminServiceError("invalid_payload", "invalid_payload");
   }

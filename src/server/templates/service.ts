@@ -1,6 +1,6 @@
 import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/server/db/client";
-import { adminAuditLog, template, user } from "@/server/db/schema";
+import { adminAuditLog, outboxEvent, template, user } from "@/server/db/schema";
 import type { DbTransaction } from "@/server/db/types";
 import {
   createTemplateInputSchema,
@@ -28,6 +28,8 @@ export class TemplateNotFoundError extends Error {
     this.name = "TemplateNotFoundError";
   }
 }
+
+export const TEMPLATE_COVER_CLEANUP_EVENT = "template/cover.cleanup";
 
 async function requireActiveAdmin(tx: DbTransaction, actorId: string) {
   const [actor] = await tx
@@ -93,9 +95,18 @@ export async function updateTemplate(input: UpdateTemplateInput) {
 
   return db.transaction(async (tx) => {
     await requireActiveAdmin(tx, actorId);
+    const [existing] = await tx
+      .select({ coverKey: template.coverKey })
+      .from(template)
+      .where(eq(template.id, id))
+      .limit(1)
+      .for("update");
+    if (!existing) throw new TemplateNotFoundError();
+
+    const updatedAt = new Date();
     const [updated] = await tx
       .update(template)
-      .set({ ...changes, updatedAt: new Date() })
+      .set({ ...changes, updatedAt })
       .where(eq(template.id, id))
       .returning();
     if (!updated) throw new TemplateNotFoundError();
@@ -111,6 +122,17 @@ export async function updateTemplate(input: UpdateTemplateInput) {
         slug: updated.slug,
       },
     });
+    if (changes.coverKey && changes.coverKey !== existing.coverKey) {
+      await tx.insert(outboxEvent).values({
+        eventName: TEMPLATE_COVER_CLEANUP_EVENT,
+        payload: {
+          templateId: updated.id,
+          objectKey: existing.coverKey,
+          visibility: "public",
+          replacedAt: updatedAt.toISOString(),
+        },
+      });
+    }
     return updated;
   });
 }

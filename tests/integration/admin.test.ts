@@ -21,6 +21,7 @@ import {
   creditWallet,
   generationBatch,
   generationItem,
+  outboxEvent,
   template,
   user,
 } from "@/server/db/schema";
@@ -150,6 +151,40 @@ describe("admin authorization and user management", () => {
       targetId: target.id,
       reason: "beta support",
     });
+  });
+
+  it("rejects the same adjustment UUID when the actor or reason changes", async () => {
+    const firstAdmin = await createVerifiedUser({ role: "admin" });
+    const secondAdmin = await createVerifiedUser({ role: "admin" });
+    const target = await createVerifiedUser({ balance: 5 });
+    const idempotencyKey = "2fc22e7e-c7ef-4a73-8c95-c0df3307fa62";
+
+    await adjustUserCreditsAsAdmin(firstAdmin.id, {
+      userId: target.id,
+      amount: 10,
+      reason: "beta support",
+      idempotencyKey,
+    });
+
+    await expect(
+      adjustUserCreditsAsAdmin(firstAdmin.id, {
+        userId: target.id,
+        amount: 10,
+        reason: "different reason",
+        idempotencyKey,
+      }),
+    ).rejects.toMatchObject({ code: "idempotency_conflict" });
+    await expect(
+      adjustUserCreditsAsAdmin(secondAdmin.id, {
+        userId: target.id,
+        amount: 10,
+        reason: "beta support",
+        idempotencyKey,
+      }),
+    ).rejects.toMatchObject({ code: "idempotency_conflict" });
+
+    expect(await getBalance(target.id)).toBe(15);
+    expect(await db.select().from(adminAuditLog)).toHaveLength(1);
   });
 
   it("reloads an active admin for every admin read service", async () => {
@@ -470,7 +505,7 @@ describe("admin templates and upload safety", () => {
     expect(JSON.stringify(result)).not.toContain("coverKey");
   });
 
-  it("replaces a cover after a successful update and removes the previous public object", async () => {
+  it("replaces a cover after a successful update and queues cleanup for the previous public object", async () => {
     const admin = await createVerifiedUser({ role: "admin" });
     const fake = createFakeStorage();
     const created = await createTemplateAsAdmin(
@@ -505,11 +540,100 @@ describe("admin templates and upload safety", () => {
     const [after] = await db.select().from(template).where(eq(template.id, created.id));
     expect(updated.titleEn).toBe("Updated Editorial");
     expect(after.coverKey).not.toBe(before.coverKey);
-    expect(fake.deletes).toContainEqual({
-      key: before.coverKey,
-      visibility: "public",
+    expect(fake.deletes).toHaveLength(0);
+    const cleanup = await db
+      .select()
+      .from(outboxEvent)
+      .where(eq(outboxEvent.eventName, "template/cover.cleanup"));
+    expect(cleanup).toHaveLength(1);
+    expect(cleanup[0]).toMatchObject({
+      status: "pending",
+      payload: {
+        templateId: created.id,
+        objectKey: before.coverKey,
+        visibility: "public",
+      },
     });
     expect(JSON.stringify(updated)).not.toContain(after.coverKey);
+  });
+
+  it("locks the actual previous cover during overlapping replacements before queuing cleanup", async () => {
+    const admin = await createVerifiedUser({ role: "admin" });
+    const fake = createFakeStorage();
+    const created = await createTemplateAsAdmin(
+      admin.id,
+      {
+        ...templateFields("overlapping-cover"),
+        cover: {
+          buffer: validPng,
+          declaredType: "image/png",
+          size: validPng.byteLength,
+        },
+      },
+      { storage: fake.storage },
+    );
+    const [before] = await db.select().from(template).where(eq(template.id, created.id));
+
+    const uploadedKeys: string[] = [];
+    let releaseBoth!: () => void;
+    const bothUploaded = new Promise<void>((resolve) => {
+      releaseBoth = resolve;
+    });
+    const deleteSpy = vi.fn(async () => undefined);
+    const barrierStorage: ObjectStorage = {
+      ...fake.storage,
+      putPublic: vi.fn(async (input) => {
+        uploadedKeys.push(input.key);
+        if (uploadedKeys.length === 2) releaseBoth();
+        await bothUploaded;
+        return { key: input.key };
+      }),
+      delete: deleteSpy,
+    };
+
+    await Promise.all([
+      updateTemplateAsAdmin(
+        admin.id,
+        {
+          id: created.id,
+          reason: "First overlapping replacement",
+          cover: {
+            buffer: validPng,
+            declaredType: "image/png",
+            size: validPng.byteLength,
+          },
+        },
+        { storage: barrierStorage },
+      ),
+      updateTemplateAsAdmin(
+        admin.id,
+        {
+          id: created.id,
+          reason: "Second overlapping replacement",
+          cover: {
+            buffer: validPng,
+            declaredType: "image/png",
+            size: validPng.byteLength,
+          },
+        },
+        { storage: barrierStorage },
+      ),
+    ]);
+
+    const [after] = await db.select().from(template).where(eq(template.id, created.id));
+    const losingUploadedKey = uploadedKeys.find((key) => key !== after.coverKey);
+    expect(losingUploadedKey).toBeTruthy();
+    expect(deleteSpy).not.toHaveBeenCalled();
+
+    const cleanup = await db
+      .select()
+      .from(outboxEvent)
+      .where(eq(outboxEvent.eventName, "template/cover.cleanup"));
+    expect(cleanup).toHaveLength(2);
+    expect(new Set(cleanup.map((event) => event.payload.objectKey))).toEqual(
+      new Set([before.coverKey, losingUploadedKey]),
+    );
+    expect(cleanup.every((event) => event.status === "pending")).toBe(true);
   });
 
   it("routes enable toggles through the audited domain service with the actor reason", async () => {

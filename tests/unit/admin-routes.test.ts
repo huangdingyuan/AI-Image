@@ -2,6 +2,7 @@
 
 import { Readable } from "node:stream";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { readTemplateMultipart } from "@/server/admin/http";
 import { AdminServiceError } from "@/server/admin/errors";
 
 const mocks = vi.hoisted(() => ({
@@ -172,6 +173,40 @@ describe("admin API routes", () => {
     expect(response.status).toBe(413);
     await expect(response.json()).resolves.toEqual({ error: "file_too_large" });
     expect(mocks.createTemplateAsAdmin).not.toHaveBeenCalled();
+  });
+
+  it("caps a chunked multipart stream before formData parsing when no content length exists", async () => {
+    let pulls = 0;
+    const chunk = new Uint8Array(1024 * 1024);
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        if (pulls >= 12) {
+          controller.close();
+          return;
+        }
+        pulls += 1;
+        controller.enqueue(chunk);
+      },
+    });
+    const request = new Request("http://localhost/api/admin/templates", {
+      method: "POST",
+      headers: { "content-type": "multipart/form-data; boundary=smoke" },
+      body,
+      duplex: "half",
+    } as RequestInit & { duplex: "half" });
+    const parseFormData = vi.fn(async () => new FormData());
+
+    expect(request.headers.get("content-length")).toBeNull();
+    await expect(
+      readTemplateMultipart(
+        request,
+        { requireCover: true, maxCoverBytes: 10 * 1024 * 1024 },
+        { parseFormData },
+      ),
+    ).rejects.toMatchObject({ code: "file_too_large" });
+
+    expect(parseFormData).not.toHaveBeenCalled();
+    expect(pulls).toBeLessThanOrEqual(11);
   });
 
   it("routes the inline enable toggle through the audited enable service with a reason", async () => {

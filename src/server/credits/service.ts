@@ -328,10 +328,25 @@ export async function adjustUserCredits(
     .where(eq(creditTransaction.idempotencyKey, parsed.idempotencyKey))
     .limit(1);
   if (existing) {
+    const [audit] = await tx
+      .select({ actorId: adminAuditLog.actorId, reason: adminAuditLog.reason })
+      .from(adminAuditLog)
+      .where(
+        and(
+          eq(adminAuditLog.action, "credit.adjust"),
+          eq(adminAuditLog.targetType, "user"),
+          eq(adminAuditLog.targetId, parsed.userId),
+          sql`${adminAuditLog.metadata}->>'idempotencyKey' = ${parsed.idempotencyKey}`,
+        ),
+      )
+      .limit(1);
     if (
       existing.type !== "admin_adjust" ||
       existing.userId !== parsed.userId ||
-      existing.amount !== parsed.amount
+      existing.amount !== parsed.amount ||
+      !audit ||
+      audit.actorId !== parsed.actorId ||
+      audit.reason !== parsed.reason
     ) {
       throw new CreditIdempotencyConflictError();
     }

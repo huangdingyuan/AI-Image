@@ -330,19 +330,19 @@ export function TemplateFormDialog({
               <div>
                 <label
                   htmlFor="template-cover"
-                  className="border-border bg-surface hover:bg-canvas inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-md border px-3 text-sm font-medium transition-colors"
+                  className="border-border bg-surface hover:bg-canvas focus-within:ring-accent focus-within:ring-offset-canvas inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-md border px-3 text-sm font-medium transition-colors focus-within:ring-2 focus-within:ring-offset-2"
                 >
+                  <input
+                    id="template-cover"
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={(event) => chooseCover(event.target.files?.[0] ?? null)}
+                    disabled={isSubmitting}
+                    className="sr-only"
+                  />
                   <Upload aria-hidden="true" size={16} />
                   <span>{copy.AdminPage.templates.fields.cover}</span>
                 </label>
-                <input
-                  id="template-cover"
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp"
-                  onChange={(event) => chooseCover(event.target.files?.[0] ?? null)}
-                  disabled={isSubmitting}
-                  className="sr-only"
-                />
                 {mode === "edit" && template ? (
                   <p className="text-muted mt-2 text-xs">{copy.AdminPage.templates.currentCover}</p>
                 ) : null}
