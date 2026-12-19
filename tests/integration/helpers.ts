@@ -33,7 +33,11 @@ async function assertTestDatabase(database: typeof db) {
 export async function resetDatabase(database: typeof db = db) {
   await assertTestDatabase(database);
   await migrate(database, { migrationsFolder });
+  await clearDatabase(database);
+}
 
+export async function clearDatabase(database: typeof db = db) {
+  await assertTestDatabase(database);
   const tables = await database.execute(sql`
     select tablename
     from pg_tables
@@ -44,7 +48,6 @@ export async function resetDatabase(database: typeof db = db) {
 
   if (tables.length === 0) return;
 
-  await assertTestDatabase(database);
   const identifiers = tables.map((row) => sql.identifier(String(row.tablename)));
   await database.execute(sql`
     truncate table ${sql.join(identifiers, sql`, `)} restart identity cascade

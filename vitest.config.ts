@@ -8,6 +8,7 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: ["./tests/setup-env.ts", "./tests/setup.ts"],
+    fileParallelism: false,
     coverage: { reporter: ["text", "html"] },
   },
 });
