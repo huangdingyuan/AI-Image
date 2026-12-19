@@ -230,6 +230,58 @@ describe("AdminConsole", () => {
     expect(thirdKey).not.toBe(secondKey);
   });
 
+  it("preserves the credit idempotency key for canonical-equivalent formatting changes", async () => {
+    const fetchMock = installFetchMock({
+      creditResponses: [
+        Response.json({ error: "idempotency_conflict" }, { status: 409 }),
+        Response.json({ error: "idempotency_conflict" }, { status: 409 }),
+      ],
+    });
+    render(<AdminConsole locale="en" />);
+    await screen.findByText("ada@example.com");
+
+    fireEvent.click(screen.getByRole("button", { name: "Adjust credits" }));
+    const dialog = screen.getByRole("dialog", { name: "Adjust credits" });
+    fireEvent.change(within(dialog).getByLabelText("Credit change"), { target: { value: "10" } });
+    fireEvent.change(within(dialog).getByLabelText("Reason"), {
+      target: { value: "beta support" },
+    });
+    const applyButton = within(dialog).getByRole("button", { name: "Apply adjustment" });
+    fireEvent.click(applyButton);
+    await within(dialog).findByText(
+      "This adjustment key was already used differently. Close and retry.",
+    );
+
+    fireEvent.change(within(dialog).getByLabelText("Credit change"), { target: { value: "010" } });
+    fireEvent.change(within(dialog).getByLabelText("Reason"), {
+      target: { value: "  beta support   " },
+    });
+    fireEvent.click(applyButton);
+
+    await waitFor(() => {
+      const attempts = fetchMock.mock.calls.filter(([url]) =>
+        String(url).endsWith(`/api/admin/users/${userId}/credits`),
+      );
+      expect(attempts).toHaveLength(2);
+      expect(applyButton).toBeEnabled();
+    });
+    const attempts = fetchMock.mock.calls.filter(([url]) =>
+      String(url).endsWith(`/api/admin/users/${userId}/credits`),
+    );
+    const firstBody = JSON.parse(String(attempts[0]?.[1]?.body)) as {
+      amount: number;
+      reason: string;
+      idempotencyKey: string;
+    };
+    const secondBody = JSON.parse(String(attempts[1]?.[1]?.body)) as {
+      amount: number;
+      reason: string;
+      idempotencyKey: string;
+    };
+    expect(secondBody).toMatchObject({ amount: firstBody.amount, reason: firstBody.reason });
+    expect(secondBody.idempotencyKey).toBe(firstBody.idempotencyKey);
+  });
+
   it("renders a bilingual template editor with preview, ratio, sort, enabled, and required audit reason", async () => {
     const fetchMock = installFetchMock();
     render(<AdminConsole locale="en" />);

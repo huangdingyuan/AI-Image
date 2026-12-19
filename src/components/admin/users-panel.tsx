@@ -1,7 +1,7 @@
 "use client";
 
 import { AlertCircle, CircleDollarSign, LoaderCircle, Search } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { SupportedLocale } from "@/config/product";
 import {
   adminErrorMessage,
@@ -18,6 +18,10 @@ type UsersPanelProps = {
   onNotice: (notice: AdminNotice | null) => void;
 };
 
+function canonicalCreditCommand(targetId: string, amount: number, reason: string) {
+  return JSON.stringify(["credit.adjust", targetId, amount, reason]);
+}
+
 export function UsersPanel({ locale, onNotice }: UsersPanelProps) {
   const copy = getAppMessages(locale);
   const [queryInput, setQueryInput] = useState("");
@@ -30,7 +34,7 @@ export function UsersPanel({ locale, onNotice }: UsersPanelProps) {
   const [creditTarget, setCreditTarget] = useState<AdminUser | null>(null);
   const [amountInput, setAmountInput] = useState("");
   const [reasonInput, setReasonInput] = useState("");
-  const [idempotencyKey, setIdempotencyKey] = useState("");
+  const commandKeysRef = useRef(new Map<string, string>());
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -76,10 +80,10 @@ export function UsersPanel({ locale, onNotice }: UsersPanelProps) {
   }
 
   function openCreditDialog(user: AdminUser) {
+    commandKeysRef.current.clear();
     setCreditTarget(user);
     setAmountInput("");
     setReasonInput("");
-    setIdempotencyKey(createAdminIdempotencyKey());
     setFormError(null);
   }
 
@@ -101,6 +105,12 @@ export function UsersPanel({ locale, onNotice }: UsersPanelProps) {
     if (reason.length < 3) {
       setFormError(copy.AdminPage.users.reasonError);
       return;
+    }
+    const command = canonicalCreditCommand(creditTarget.id, amount, reason);
+    let idempotencyKey = commandKeysRef.current.get(command);
+    if (!idempotencyKey) {
+      idempotencyKey = createAdminIdempotencyKey();
+      commandKeysRef.current.set(command, idempotencyKey);
     }
 
     setIsSubmitting(true);
@@ -323,10 +333,7 @@ export function UsersPanel({ locale, onNotice }: UsersPanelProps) {
                 max="1000"
                 required
                 value={amountInput}
-                onChange={(event) => {
-                  setAmountInput(event.target.value);
-                  setIdempotencyKey(createAdminIdempotencyKey());
-                }}
+                onChange={(event) => setAmountInput(event.target.value)}
                 aria-describedby="credit-adjustment-amount-help"
                 disabled={isSubmitting}
                 className="border-border bg-surface focus:border-accent mt-2 min-h-11 w-full rounded-md border px-3 text-sm outline-none disabled:opacity-60"
@@ -343,10 +350,7 @@ export function UsersPanel({ locale, onNotice }: UsersPanelProps) {
                 maxLength={500}
                 rows={3}
                 value={reasonInput}
-                onChange={(event) => {
-                  setReasonInput(event.target.value);
-                  setIdempotencyKey(createAdminIdempotencyKey());
-                }}
+                onChange={(event) => setReasonInput(event.target.value)}
                 placeholder={copy.AdminPage.users.reasonPlaceholder}
                 disabled={isSubmitting}
                 className="border-border bg-surface focus:border-accent mt-2 min-h-24 w-full resize-y rounded-md border px-3 py-2 text-sm outline-none disabled:opacity-60"
