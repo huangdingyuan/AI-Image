@@ -1,1 +1,10 @@
+node_modules/
+.next/
+*.tsbuildinfo
+coverage/
+playwright-report/
+test-results/
+.superpowers/
+.env*
+!.env.example
 .worktrees
