@@ -6,6 +6,7 @@
   --foreground: #171715;
   --border: #e1e1db;
   --accent: #e4572e;
+  --muted: #62625b;
 }
 
 @theme inline {
@@ -14,6 +15,8 @@
   --color-foreground: var(--foreground);
   --color-border: var(--border);
   --color-accent: var(--accent);
+  --color-muted: var(--muted);
+  --font-sans: "Geist", "Noto Sans SC", ui-sans-serif, system-ui, sans-serif;
 }
 
 * {
@@ -22,6 +25,7 @@
 
 html {
   background: var(--background);
+  color-scheme: light;
 }
 
 body {
@@ -29,4 +33,14 @@ body {
   margin: 0;
   background: var(--background);
   color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: rgb(228 87 46 / 20%);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }

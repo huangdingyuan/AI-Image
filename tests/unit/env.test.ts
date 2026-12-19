@@ -26,6 +26,7 @@ describe("parseEnv", () => {
       QWEN_MODEL: "qwen-image",
       IMAGE_PROVIDER: "qwen",
       STORAGE_DRIVER: "r2",
+      EMAIL_DRIVER: "resend",
     });
   });
 
@@ -35,12 +36,14 @@ describe("parseEnv", () => {
       QWEN_MODEL: "qwen-image-custom",
       IMAGE_PROVIDER: "fake",
       STORAGE_DRIVER: "fake",
+      EMAIL_DRIVER: "fake",
       SENTRY_DSN: "https://key@sentry.example.com/1",
     });
 
     expect(parsed.QWEN_MODEL).toBe("qwen-image-custom");
     expect(parsed.IMAGE_PROVIDER).toBe("fake");
     expect(parsed.STORAGE_DRIVER).toBe("fake");
+    expect(parsed.EMAIL_DRIVER).toBe("fake");
     expect(parsed.SENTRY_DSN).toBe("https://key@sentry.example.com/1");
   });
 
@@ -50,6 +53,7 @@ describe("parseEnv", () => {
     ["an invalid sender email", { ...approvedEnv, EMAIL_FROM: "not-an-email" }],
     ["an unsupported image provider", { ...approvedEnv, IMAGE_PROVIDER: "other" }],
     ["an unsupported storage driver", { ...approvedEnv, STORAGE_DRIVER: "other" }],
+    ["an unsupported email driver", { ...approvedEnv, EMAIL_DRIVER: "other" }],
   ])("rejects %s", (_name, source) => {
     expect(() => parseEnv(source)).toThrow();
   });

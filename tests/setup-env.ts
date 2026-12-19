@@ -10,6 +10,7 @@ process.env.R2_PRIVATE_BUCKET ??= "private-test";
 process.env.R2_PUBLIC_BUCKET ??= "public-test";
 process.env.RESEND_API_KEY ??= "test-resend";
 process.env.EMAIL_FROM ??= "noreply@example.com";
+process.env.EMAIL_DRIVER ??= "fake";
 process.env.UPSTASH_REDIS_REST_URL ??= "http://localhost:8079";
 process.env.UPSTASH_REDIS_REST_TOKEN ??= "test-upstash";
 process.env.INNGEST_EVENT_KEY ??= "test-event";

@@ -1,0 +1,46 @@
+{
+  "Metadata": {
+    "title": "AI 图片生成",
+    "description": "使用文字提示生成图片。"
+  },
+  "Navigation": {
+    "ariaLabel": "主导航",
+    "brand": "AI 图片生成",
+    "generate": "生成",
+    "templates": "模板",
+    "works": "我的作品",
+    "account": "个人中心",
+    "admin": "管理后台",
+    "login": "登录",
+    "register": "注册",
+    "signOut": "退出登录",
+    "language": "语言",
+    "chinese": "中文",
+    "english": "English"
+  },
+  "Home": {
+    "title": "AI 图片生成",
+    "description": "从一条文字提示开始创作图片。"
+  },
+  "Email": {
+    "brand": "AI 图片生成",
+    "verification": {
+      "subject": "验证你的邮箱",
+      "heading": "验证你的邮箱",
+      "greeting": "你好，{name}：",
+      "body": "请确认你的邮箱地址，以激活账号。",
+      "action": "验证邮箱",
+      "fallback": "如果按钮无法打开，请访问以下链接：",
+      "footer": "此链接一小时内有效。如果这不是你创建的账号，请忽略此邮件。"
+    },
+    "passwordReset": {
+      "subject": "重置密码",
+      "heading": "重置密码",
+      "greeting": "你好，{name}：",
+      "body": "请使用以下链接设置新密码。",
+      "action": "重置密码",
+      "fallback": "如果按钮无法打开，请访问以下链接：",
+      "footer": "此链接一小时内有效。如果这不是你发起的操作，请忽略此邮件。"
+    }
+  }
+}

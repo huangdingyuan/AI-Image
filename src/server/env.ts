@@ -20,6 +20,7 @@ const envSchema = z.object({
   SENTRY_DSN: z.string().url().optional(),
   IMAGE_PROVIDER: z.enum(["qwen", "fake"]).default("qwen"),
   STORAGE_DRIVER: z.enum(["r2", "fake"]).default("r2"),
+  EMAIL_DRIVER: z.enum(["resend", "fake"]).default("resend"),
 });
 
 export function parseEnv(source: NodeJS.ProcessEnv = process.env) {

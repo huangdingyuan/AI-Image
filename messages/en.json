@@ -1,0 +1,46 @@
+{
+  "Metadata": {
+    "title": "AI Image Generator",
+    "description": "Create images from text prompts."
+  },
+  "Navigation": {
+    "ariaLabel": "Primary navigation",
+    "brand": "AI Image Generator",
+    "generate": "Generate",
+    "templates": "Templates",
+    "works": "Works",
+    "account": "Account",
+    "admin": "Admin",
+    "login": "Sign in",
+    "register": "Create account",
+    "signOut": "Sign out",
+    "language": "Language",
+    "chinese": "中文",
+    "english": "English"
+  },
+  "Home": {
+    "title": "AI image generator",
+    "description": "Start creating from a text prompt."
+  },
+  "Email": {
+    "brand": "AI Image Generator",
+    "verification": {
+      "subject": "Verify your email",
+      "heading": "Verify your email",
+      "greeting": "Hi, {name},",
+      "body": "Confirm your email address to activate your account.",
+      "action": "Verify email",
+      "fallback": "If the button does not work, open this link:",
+      "footer": "This link expires in one hour. If you did not create an account, you can ignore this email."
+    },
+    "passwordReset": {
+      "subject": "Reset your password",
+      "heading": "Reset your password",
+      "greeting": "Hi, {name},",
+      "body": "Use the link below to choose a new password.",
+      "action": "Reset password",
+      "fallback": "If the button does not work, open this link:",
+      "footer": "This link expires in one hour. If you did not request a password reset, you can ignore this email."
+    }
+  }
+}
