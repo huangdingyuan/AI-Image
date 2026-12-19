@@ -1,0 +1,23 @@
+{
+  "output": {
+    "task_id": "task-1",
+    "task_status": "SUCCEEDED",
+    "submit_time": "2026-12-19 10:00:00.000",
+    "scheduled_time": "2026-12-19 10:00:01.000",
+    "end_time": "2026-12-19 10:00:10.000",
+    "results": [
+      {
+        "url": "https://result.example/image.png"
+      }
+    ],
+    "task_metrics": {
+      "TOTAL": 1,
+      "SUCCEEDED": 1,
+      "FAILED": 0
+    }
+  },
+  "usage": {
+    "image_count": 1
+  },
+  "request_id": "request-2"
+}
