@@ -193,6 +193,10 @@ export const generationBatch = pgTable(
     ),
     check("generation_batch_cost_non_negative", sql`${table.cost} >= 0`),
     check(
+      "generation_batch_cost_matches_requested_count",
+      sql`${table.cost} = ${table.requestedCount}`,
+    ),
+    check(
       "generation_batch_status_valid",
       sql`${table.status} in ('queued', 'processing', 'completed', 'partially_failed', 'failed')`,
     ),

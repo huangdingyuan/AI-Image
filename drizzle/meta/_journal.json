@@ -8,6 +8,13 @@
       "when": 1797673322434,
       "tag": "0000_initial",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797673611546,
+      "tag": "0001_enforce_generation_batch_cost",
+      "breakpoints": true
     }
   ]
 }

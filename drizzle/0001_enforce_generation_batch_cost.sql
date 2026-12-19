@@ -1,0 +1,1 @@
+ALTER TABLE "generation_batch" ADD CONSTRAINT "generation_batch_cost_matches_requested_count" CHECK ("generation_batch"."cost" = "generation_batch"."requested_count");

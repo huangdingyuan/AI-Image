@@ -84,4 +84,29 @@ describe("database schema", () => {
       ]),
     );
   });
+
+  it("rejects a generation batch whose cost differs from its requested count", async () => {
+    await db.execute(sql`
+      insert into "user" (id, name, email)
+      values ('cost-user', 'Cost User', 'cost@example.com')
+    `);
+
+    await expect(
+      db.execute(sql`
+        insert into generation_batch (
+          user_id,
+          prompt,
+          requested_count,
+          cost,
+          idempotency_key
+        )
+        values ('cost-user', 'A valid prompt', 4, 0, 'cost-mismatch')
+      `),
+    ).rejects.toMatchObject({
+      cause: {
+        code: "23514",
+        constraint_name: "generation_batch_cost_matches_requested_count",
+      },
+    });
+  });
 });
