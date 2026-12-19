@@ -20,10 +20,15 @@ const templateFields = {
 };
 
 const actorId = z.string().trim().min(1);
+const reason = z
+  .string()
+  .max(500)
+  .refine((value) => value.trim().length > 0, { message: "Reason is required" });
 
 export const createTemplateInputSchema = z
   .object({
     actorId,
+    reason,
     ...templateFields,
     enabled: templateFields.enabled.default(true),
     sortOrder: templateFields.sortOrder.default(0),
@@ -47,13 +52,15 @@ export const updateTemplateInputSchema = z
   .object({
     actorId,
     id: z.uuid(),
+    reason,
     ...updateTemplateFields,
   })
   .strict()
   .refine(
     (input) =>
       Object.entries(input).some(
-        ([key, value]) => key !== "actorId" && key !== "id" && value !== undefined,
+        ([key, value]) =>
+          key !== "actorId" && key !== "id" && key !== "reason" && value !== undefined,
       ),
     { message: "At least one template field must be updated" },
   );
@@ -63,6 +70,7 @@ export const setTemplateEnabledInputSchema = z
     actorId,
     id: z.uuid(),
     enabled: z.boolean(),
+    reason,
   })
   .strict();
 

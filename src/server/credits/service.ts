@@ -14,6 +14,7 @@ import {
   CreditAccountNotFoundError,
   CreditAuthorizationError,
   CreditIdempotencyConflictError,
+  GenerationItemNotFailedError,
   GenerationItemNotFoundError,
   InsufficientCreditsError,
 } from "./errors";
@@ -236,7 +237,13 @@ export async function refundGenerationItem(
   const [item] = await tx
     .update(generationItem)
     .set({ refundedAt: now, updatedAt: now })
-    .where(and(eq(generationItem.id, parsedItemId), isNull(generationItem.refundedAt)))
+    .where(
+      and(
+        eq(generationItem.id, parsedItemId),
+        eq(generationItem.status, "failed"),
+        isNull(generationItem.refundedAt),
+      ),
+    )
     .returning({
       userId: generationItem.userId,
       batchId: generationItem.batchId,
@@ -244,12 +251,17 @@ export async function refundGenerationItem(
 
   if (!item) {
     const [existingItem] = await tx
-      .select({ id: generationItem.id })
+      .select({
+        status: generationItem.status,
+        refundedAt: generationItem.refundedAt,
+      })
       .from(generationItem)
       .where(eq(generationItem.id, parsedItemId))
       .limit(1);
     if (!existingItem) throw new GenerationItemNotFoundError();
-    return "already_refunded";
+    if (existingItem.status !== "failed") throw new GenerationItemNotFailedError();
+    if (existingItem.refundedAt !== null) return "already_refunded";
+    throw new GenerationItemNotFailedError();
   }
 
   const [wallet] = await tx

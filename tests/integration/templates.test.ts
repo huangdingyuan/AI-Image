@@ -36,6 +36,7 @@ async function createTestUser(options: TestUserOptions = {}) {
 function templateInput(actorId: string, slug: string, sortOrder = 0) {
   return {
     actorId,
+    reason: "  Initial template curation  ",
     slug,
     titleZh: "电影感肖像",
     titleEn: "Cinematic Portrait",
@@ -86,6 +87,7 @@ describe("template domain", () => {
       action: "template.create",
       targetType: "template",
       targetId: created.id,
+      reason: "  Initial template curation  ",
     });
   });
 
@@ -99,18 +101,32 @@ describe("template domain", () => {
       actorId,
       id: hidden.id,
       enabled: false,
+      reason: "  Take poster offline for review  ",
     });
 
     const listed = await listEnabledTemplates();
     expect(listed.map((item) => item.id)).toEqual([first.id, second.id]);
     expect(listed.map((item) => item.sortOrder)).toEqual([10, 20]);
 
+    await setTemplateEnabled({
+      actorId,
+      id: hidden.id,
+      enabled: true,
+      reason: "  Restore poster for review  ",
+    });
+
     const audit = await db
       .select()
       .from(adminAuditLog)
       .where(eq(adminAuditLog.targetId, hidden.id))
       .orderBy(asc(adminAuditLog.createdAt));
-    expect(audit.map((entry) => entry.action)).toEqual(["template.create", "template.disable"]);
+    expect(audit.map((entry) => entry.action)).toEqual([
+      "template.create",
+      "template.disable",
+      "template.enable",
+    ]);
+    expect(audit[1].reason).toBe("  Take poster offline for review  ");
+    expect(audit[2].reason).toBe("  Restore poster for review  ");
   });
 
   it("updates bilingual fields and records the mutation", async () => {
@@ -120,6 +136,7 @@ describe("template domain", () => {
     const updated = await updateTemplate({
       actorId,
       id: created.id,
+      reason: "  Clarify film scene copy  ",
       titleZh: "电影场景",
       titleEn: "Film Scene",
       descriptionZh: "宽银幕电影场景",
@@ -140,6 +157,82 @@ describe("template domain", () => {
       .from(adminAuditLog)
       .where(eq(adminAuditLog.targetId, created.id));
     expect(audit.map((entry) => entry.action)).toEqual(["template.create", "template.update"]);
+    expect(audit[1].reason).toBe("  Clarify film scene copy  ");
+  });
+
+  it("rejects reasonless create, update, and enable calls without changing state", async () => {
+    const actorId = await createTestUser({ role: "admin" });
+    const created = await createTemplate(templateInput(actorId, "reasoned-template"));
+    const reasonlessCreate = {
+      ...templateInput(actorId, "reasonless-template"),
+    } as Partial<ReturnType<typeof templateInput>>;
+    delete reasonlessCreate.reason;
+
+    await expect(createTemplate(reasonlessCreate as never)).rejects.toBeInstanceOf(ZodError);
+    await expect(
+      updateTemplate({
+        actorId,
+        id: created.id,
+        titleEn: "Reasonless Update",
+      } as never),
+    ).rejects.toBeInstanceOf(ZodError);
+    await expect(
+      setTemplateEnabled({
+        actorId,
+        id: created.id,
+        enabled: false,
+      } as never),
+    ).rejects.toBeInstanceOf(ZodError);
+
+    const rows = await db.select().from(template);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      id: created.id,
+      titleEn: "Cinematic Portrait",
+      enabled: true,
+    });
+    const audit = await db
+      .select()
+      .from(adminAuditLog)
+      .where(eq(adminAuditLog.targetId, created.id));
+    expect(audit).toHaveLength(1);
+    expect(audit[0].reason).toBe("  Initial template curation  ");
+  });
+
+  it("rejects blank template mutation reasons", async () => {
+    const actorId = await createTestUser({ role: "admin" });
+    const created = await createTemplate(templateInput(actorId, "blank-reason-template"));
+
+    await expect(
+      createTemplate({
+        ...templateInput(actorId, "blank-create"),
+        reason: " ",
+      }),
+    ).rejects.toBeInstanceOf(ZodError);
+    await expect(
+      updateTemplate({
+        actorId,
+        id: created.id,
+        titleEn: "Blank Reason Update",
+        reason: "",
+      }),
+    ).rejects.toBeInstanceOf(ZodError);
+    await expect(
+      setTemplateEnabled({
+        actorId,
+        id: created.id,
+        enabled: false,
+        reason: "  ",
+      }),
+    ).rejects.toBeInstanceOf(ZodError);
+
+    const rows = await db.select().from(template);
+    expect(rows).toHaveLength(1);
+    const audit = await db
+      .select()
+      .from(adminAuditLog)
+      .where(eq(adminAuditLog.targetId, created.id));
+    expect(audit).toHaveLength(1);
   });
 
   it("rejects invalid bilingual fields, slug, ratio, and sort order", async () => {
@@ -176,11 +269,21 @@ describe("template domain", () => {
         createTemplate(templateInput(actorId, `blocked-${randomUUID()}`)),
       ).rejects.toThrow("FORBIDDEN");
       await expect(
-        updateTemplate({ actorId, id: created.id, titleEn: "Blocked Update" }),
+        updateTemplate({
+          actorId,
+          id: created.id,
+          titleEn: "Blocked Update",
+          reason: "Attempted update by inactive actor",
+        }),
       ).rejects.toThrow("FORBIDDEN");
-      await expect(setTemplateEnabled({ actorId, id: created.id, enabled: false })).rejects.toThrow(
-        "FORBIDDEN",
-      );
+      await expect(
+        setTemplateEnabled({
+          actorId,
+          id: created.id,
+          enabled: false,
+          reason: "Attempted disable by inactive actor",
+        }),
+      ).rejects.toThrow("FORBIDDEN");
     }
 
     const rows = await db.select().from(template);
@@ -202,6 +305,7 @@ describe("template domain", () => {
         actorId,
         id: randomUUID(),
         enabled: true,
+        reason: "Verify missing-template handling",
       }),
     ).rejects.toThrow("TEMPLATE_NOT_FOUND");
   });

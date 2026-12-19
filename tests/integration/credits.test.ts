@@ -262,6 +262,40 @@ describe("credit ledger", () => {
     expect(item.refundedAt).toBeInstanceOf(Date);
   });
 
+  it.each(["queued", "processing", "succeeded"] as const)(
+    "rejects refunding a %s item without changing credit or item state",
+    async (status) => {
+      const { userId, batchId, itemIds } = await createChargedBatch(30, 1);
+      const itemId = itemIds[0];
+      await db
+        .update(generationItem)
+        .set({
+          status,
+          completedAt: status === "succeeded" ? new Date() : null,
+          updatedAt: new Date(),
+        })
+        .where(eq(generationItem.id, itemId));
+
+      await expect(db.transaction((tx) => refundGenerationItem(tx, itemId))).rejects.toMatchObject({
+        code: "generation_item_not_failed",
+      });
+
+      expect(await getBalance(userId)).toBe(29);
+      const refunds = await db
+        .select()
+        .from(creditTransaction)
+        .where(eq(creditTransaction.idempotencyKey, `refund:${itemId}`));
+      expect(refunds).toHaveLength(0);
+      const [item] = await db.select().from(generationItem).where(eq(generationItem.id, itemId));
+      expect(item).toMatchObject({ status, refundedAt: null });
+      const [batch] = await db
+        .select({ status: generationBatch.status })
+        .from(generationBatch)
+        .where(eq(generationBatch.id, batchId));
+      expect(batch.status).toBe("queued");
+    },
+  );
+
   it("keeps concurrent refunds for the same item idempotent", async () => {
     const { itemIds } = await createChargedBatch(30, 1);
     await markItemFailed(itemIds[0]);

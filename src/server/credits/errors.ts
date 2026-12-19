@@ -42,3 +42,12 @@ export class GenerationItemNotFoundError extends Error {
     this.name = "GenerationItemNotFoundError";
   }
 }
+
+export class GenerationItemNotFailedError extends Error {
+  readonly code = "generation_item_not_failed";
+
+  constructor(message = "Generation item is not failed") {
+    super(message);
+    this.name = "GenerationItemNotFailedError";
+  }
+}

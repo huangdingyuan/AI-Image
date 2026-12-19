@@ -51,7 +51,7 @@ export async function listEnabledTemplates() {
 
 export async function createTemplate(input: CreateTemplateInput) {
   const parsed = createTemplateInputSchema.parse(input);
-  const { actorId, ...values } = parsed;
+  const { actorId, reason, ...values } = parsed;
 
   return db.transaction(async (tx) => {
     await requireActiveAdmin(tx, actorId);
@@ -63,6 +63,7 @@ export async function createTemplate(input: CreateTemplateInput) {
       action: "template.create",
       targetType: "template",
       targetId: created.id,
+      reason,
       metadata: {
         slug: created.slug,
         enabled: created.enabled,
@@ -75,7 +76,7 @@ export async function createTemplate(input: CreateTemplateInput) {
 
 export async function updateTemplate(input: UpdateTemplateInput) {
   const parsed = updateTemplateInputSchema.parse(input);
-  const { actorId, id, ...changes } = parsed;
+  const { actorId, id, reason, ...changes } = parsed;
 
   return db.transaction(async (tx) => {
     await requireActiveAdmin(tx, actorId);
@@ -91,6 +92,7 @@ export async function updateTemplate(input: UpdateTemplateInput) {
       action: "template.update",
       targetType: "template",
       targetId: updated.id,
+      reason,
       metadata: {
         fields: Object.keys(changes),
         slug: updated.slug,
@@ -102,7 +104,7 @@ export async function updateTemplate(input: UpdateTemplateInput) {
 
 export async function setTemplateEnabled(input: SetTemplateEnabledInput) {
   const parsed = setTemplateEnabledInputSchema.parse(input);
-  const { actorId, id, enabled } = parsed;
+  const { actorId, id, enabled, reason } = parsed;
 
   return db.transaction(async (tx) => {
     await requireActiveAdmin(tx, actorId);
@@ -118,6 +120,7 @@ export async function setTemplateEnabled(input: SetTemplateEnabledInput) {
       action: enabled ? "template.enable" : "template.disable",
       targetType: "template",
       targetId: updated.id,
+      reason,
       metadata: { slug: updated.slug },
     });
     return updated;
